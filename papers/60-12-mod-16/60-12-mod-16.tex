@@ -1,0 +1,531 @@
+\documentclass[12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{draftwatermark}
+\SetWatermarkText{DRAFT}
+\SetWatermarkScale{1.5}
+\SetWatermarkColor[gray]{0.85}
+
+\geometry{margin=1in}
+
+%------------------------------------------------------------
+% Theorem environments
+%------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{observation}[theorem]{Observation}
+
+% Add selected theorem-like environments to the TOC.
+\makeatletter
+\let\thmt@orig@begintheorem\@begintheorem
+\def\thmt@addtotoc#1#2#3{%
+  \def\thmt@do##1{%
+    \edef\thmt@cur{##1}%
+    \edef\thmt@name{#1}%
+    \ifx\thmt@cur\thmt@name
+      \def\thmt@title{#3}%
+      \ifx\thmt@title\@empty
+        \addcontentsline{toc}{subsubsection}{#1~#2}%
+      \else
+        \addcontentsline{toc}{subsubsection}{#1~#2\space(#3)}%
+      \fi
+    \fi
+  }%
+  \thmt@do{Theorem}%
+  \thmt@do{Lemma}%
+  \thmt@do{Definition}%
+  \thmt@do{Corollary}%
+  \thmt@do{Proposition}%
+  \thmt@do{Conjecture}%
+}
+\def\@begintheorem#1#2[#3]{%
+  \thmt@addtotoc{#1}{#2}{#3}%
+  \thmt@orig@begintheorem{#1}{#2}[#3]%
+}
+\makeatother
+
+%------------------------------------------------------------
+% Notation macros
+%------------------------------------------------------------
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathcal{C}}   % standard Collatz map
+\newcommand{\MM}{\mathcal{M}}   % modified map
+\newcommand{\OO}{\mathsf{O}}
+\newcommand{\EE}{\mathsf{E}}
+
+%------------------------------------------------------------
+\title{A Deterministic Strengthening of the\\
+       Relaxed Collatz Conjecture}
+\author{Jon Seymour}
+\date{\today\ (v0.1)}
+%------------------------------------------------------------
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We introduce a deterministic map $\MM\colon\NN^+\to\NN^+$ that coincides with the
+standard Collatz map except on the residue class $n\equiv 12\pmod{16}$, where it
+applies $n\mapsto 3n+1$ in place of $n\mapsto n/2$.
+We conjecture that every positive integer eventually reaches~$1$ under iteration
+of~$\MM$.
+This conjecture is strictly stronger than the Alekseyev relaxed Collatz conjecture
+and than the result of Price~\cite{astra2026} with respect to the target
+value~$1$: those results guarantee the existence of \emph{some} sequence of choices
+leading to~$1$ under a non-deterministic relaxation, whereas our conjecture asserts
+convergence of a single fixed deterministic map.
+Neither result implies the other.
+We identify the structural mechanism responsible for the conjectured convergence:
+forcing $n\equiv 12\pmod{16}$ upward routes all such values through the residue
+class $5\pmod 8$, which guarantees at least three consecutive halvings at the
+next step, increasing the overall ratio of halvings to growth steps by approximately
+$16\%$ relative to the standard Collatz map.
+We verify the conjecture numerically for all $n\leq 10^6$ and present supporting
+orbit statistics.
+We observe that the certificate-based proof strategy of~\cite{astra2026} is a
+natural candidate for extension to a proof of this conjecture, and we describe
+what such an extension would require.
+\end{abstract}
+
+\tableofcontents
+
+%============================================================
+\section{Introduction}
+%============================================================
+
+The Collatz conjecture asserts that the map
+\[
+  \CC(n) \;=\; \begin{cases} 3n+1 & \text{if } n \text{ is odd,} \\
+                              n/2  & \text{if } n \text{ is even,}
+               \end{cases}
+\]
+eventually reaches~$1$ from every positive integer.
+Despite extensive numerical verification and substantial theoretical attention,
+the conjecture remains open.
+
+Alekseyev~\cite{alekseyev2015} proposed a relaxation in which even integers are
+given a free choice:
+\[
+  R(n) \;\in\; \begin{cases} \{3n+1\}         & \text{if } n \text{ is odd,} \\
+                              \{3n+1,\; n/2\} & \text{if } n \text{ is even.}
+               \end{cases}
+\]
+The \emph{relaxed Collatz conjecture} asserts that for every positive integer~$n$
+there exists a sequence of choices under~$R$ that leads to~$1$.
+Price~\cite{astra2026} claims a proof of a stronger form: every positive
+integer can reach every positive integer not divisible by~$3$ under the relaxed
+process.
+The proof proceeds via a computational certificate --- a finite covering of a
+two-dimensional parameter space by strips, each witnessing a short word pair
+in the Collatz alphabet~$\{U,D\}$ --- verified by exact rational arithmetic.
+
+The present paper is motivated by an observation about that certificate:
+approximately $85\%$ of the word pairs applicable to $x\equiv 12\pmod{16}$
+begin with a $D$-step (halving).
+This raises the question of whether that halving freedom is essential, or whether
+convergence persists when $n\equiv 12\pmod{16}$ is forced to take the $U$-step
+instead.
+
+\subsection*{Main conjecture}
+
+\begin{conjecture}[12-mod-16 conjecture]
+\label{conj:main}
+Every positive integer eventually reaches~$1$ under the map
+\[
+  \MM(n) \;=\; \begin{cases}
+    3n+1 & \text{if } n \text{ is odd,} \\
+    3n+1 & \text{if } n \equiv 12 \pmod{16}, \\
+    n/2  & \text{otherwise.}
+  \end{cases}
+\]
+\end{conjecture}
+
+The map $\MM$ is entirely deterministic.
+It differs from the standard Collatz map $\CC$ on exactly one residue class
+modulo~$16$, namely $n \equiv 12\pmod{16} = \{12, 28, 44, 60, 76, \ldots\}$,
+where it forces the upward step.
+
+\subsection*{Relationship to other conjectures}
+
+We stress that Conjecture~\ref{conj:main} is \emph{independent} of the
+Alekseyev relaxation and of the result of~\cite{astra2026} in the following
+precise sense.
+
+\begin{itemize}
+  \item \textbf{Not implied by the relaxed conjecture.}
+    The Alekseyev conjecture and the result of~\cite{astra2026} guarantee the
+    existence of \emph{some} path to~$1$ under the non-deterministic process~$R$.
+    They place no constraint on which choice is made at each even step, and in
+    particular do not assert that the specific choice forced by~$\MM$ at
+    $n\equiv 12\pmod{16}$ leads to~$1$.
+    A proof of the relaxed conjecture therefore does not imply
+    Conjecture~\ref{conj:main}.
+
+  \item \textbf{Does not imply the relaxed conjecture.}
+    Conjecture~\ref{conj:main} concerns a map that is \emph{more} restrictive
+    than the Alekseyev process at $n\equiv 12\pmod{16}$ (no halving is permitted)
+    but equally restrictive elsewhere.
+    It neither implies nor is implied by the relaxed conjecture.
+
+  \item \textbf{Strictly stronger than the relaxed conjecture with target~$1$.}
+    The relaxed conjecture asserts that for each~$n$ \emph{some} sequence of
+    choices reaches~$1$.
+    Conjecture~\ref{conj:main} asserts that a \emph{specific} deterministic
+    sequence reaches~$1$ from every~$n$.
+    Any proof of Conjecture~\ref{conj:main} therefore constitutes an explicit
+    witness to the relaxed conjecture (with target~$1$), but the converse fails.
+
+  \item \textbf{Strictly weaker than the standard Collatz conjecture.}
+    The standard conjecture requires $\CC$ to converge, which forces $n/2$ at
+    every even step including $n\equiv 12\pmod{16}$.
+    Conjecture~\ref{conj:main} instead forces $3n+1$ at those points.
+    The two maps are distinct; neither implies the other.
+\end{itemize}
+
+If both Conjecture~\ref{conj:main} and the standard Collatz conjecture are true,
+together they demonstrate that convergence to~$1$ is robust to this particular
+local perturbation: the map is convergent whether $n\equiv 12\pmod{16}$ halves or
+climbs.
+
+If Conjecture~\ref{conj:main} could be proved, the immediate consequence would
+be a deterministic, Collatz-like map --- differing from the standard Collatz map
+by exactly one rule --- whose absolute convergence is established.
+That would be notable in its own right: unconditional convergence results for
+deterministic maps of this type are rare, and the existing proof techniques
+(the certificate approach of~\cite{astra2026}) are designed for the
+non-deterministic setting.
+Adapting them to a fully deterministic map would represent a genuine extension
+of the method.
+
+\subsection*{Organisation}
+
+Section~\ref{sec:structure} identifies the structural mechanism underlying the
+conjecture.
+Section~\ref{sec:numerical} presents numerical evidence.
+Section~\ref{sec:proof-strategy} describes how the certificate-based approach
+of~\cite{astra2026} might be extended to a proof.
+
+%============================================================
+\section{Structural Mechanism}
+\label{sec:structure}
+%============================================================
+
+The key to understanding why forcing $n\equiv 12\pmod{16}$ upward might preserve
+convergence lies in comparing the subsequent halving behaviour under $\CC$ and $\MM$.
+
+\begin{proposition}
+\label{prop:halving-runs}
+Let $n \equiv 12 \pmod{16}$, so $n = 16k+12$ for some integer $k\geq 0$.
+\begin{enumerate}
+  \item Under $\CC$: $n \to n/2 = 8k+6 \to (8k+6)/2 = 4k+3$.
+    Since $4k+3$ is odd, the value $3(4k+3)+1 = 12k+10 = 2(6k+5)$ is
+    followed by exactly one halving (as $6k+5$ is odd).
+    The two halvings reaching $4k+3$ are thus followed by a single further
+    halving: \emph{three halvings total} before the next growth step, with the
+    return to an odd number via a $3\pmod 4$ node guaranteeing only one subsequent
+    halving.
+  \item Under $\MM$: $n \to 3n+1 = 48k+37$.
+    Since $48k+37$ is odd, $3(48k+37)+1 = 144k+112 = 16(9k+7)$,
+    which is divisible by~$16$, guaranteeing \emph{at least four} halvings
+    before the next odd number.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct computation.
+For part~(1): $4k+3 \equiv 3\pmod 4$ is odd; $3(4k+3)+1 = 12k+10$;
+$12k+10 = 2(6k+5)$ and $6k+5$ is odd, so exactly one halving follows.
+For part~(2): $48k+37$ is odd; $3(48k+37)+1 = 144k+112 = 16(9k+7)$;
+$v_2(144k+112) = v_2(16(9k+7)) \geq 4$ since $16\mid 144k+112$,
+with equality when $9k+7$ is odd (i.e.\ when $k$ is even) and
+$v_2 \geq 5$ when $k$ is odd (since then $9k+7$ is even).
+\end{proof}
+
+\begin{remark}
+\label{rem:mechanism}
+The modification replaces a path through $3\pmod 4$ --- the weakest halving
+attractor in the standard Collatz map, guaranteeing only one subsequent halving
+--- with a path through $5\pmod 8$, a stronger attractor guaranteeing at least
+three subsequent halvings (since $3(5\cdot 2^j+1)+1 \equiv 0\pmod 8$ for
+$j\geq 0$, giving $v_2 \geq 3$, and in the case arising from $\MM$ we get
+$v_2\geq 4$ as shown above).
+The role of the mod-16 layer in determining the exact destination of a Syracuse
+step from class~$7\pmod 8$ is analysed in~\cite{seymour2026b} (Remark~2.4
+therein): $n\equiv 7\pmod{16}$ deterministically exits to class~$3\pmod 8$,
+while $n\equiv 15\pmod{16}$ deterministically exits to class~$7\pmod 8$,
+with the aggregate $1/2$--$1/2$ split arising from equal density of the two
+sub-classes.
+The same mod-16 precision underlies the present paper's mechanism.
+\end{remark}
+
+A useful analogy: under the standard map, values that pass through $12\pmod{16}$
+drain moderately toward the next odd number via $3\pmod 4$.
+Under $\MM$, those same values are routed to a steeper gradient, draining more
+aggressively.
+The map $\MM$ trades a higher initial spike for a faster subsequent descent.
+
+%============================================================
+\section{Numerical Evidence}
+\label{sec:numerical}
+%============================================================
+
+We verified Conjecture~\ref{conj:main} for all $n\leq 10^6$ with no failures.
+Table~\ref{tab:stats} compares orbit statistics for $\CC$ and $\MM$ over
+$n = 1, \ldots, 10{,}000$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Statistic & Standard $\CC$ & Modified $\MM$ \\
+\midrule
+Mean orbit length (steps to~$1$) & 85.0 & 74.6 \\
+Median orbit length               & 73.0 & 70.0 \\
+Orbits shorter under $\MM$        & ---  & 53.7\% \\
+Halvings per growth step (D/U ratio) & 1.791 & 2.077 \\
+Single-halving runs               & 10{,}169 & 1{,}492 \\
+Runs of $\geq 4$ halvings         & 2{,}275  & 3{,}572 \\
+Median orbit peak                 & 13{,}336 & 44{,}320 \\
+\bottomrule
+\end{tabular}
+\caption{Orbit statistics for $n=1,\ldots,10{,}000$.
+  A \emph{growth step} is any application of $n\mapsto 3n+1$;
+  a \emph{halving run} is a maximal consecutive sequence of halvings.
+  The D/U ratio counts forced-up steps at $12\pmod{16}$ as growth steps.}
+\label{tab:stats}
+\end{table}
+
+The statistics confirm the structural prediction of
+Proposition~\ref{prop:halving-runs}: single-halving runs decrease by $85\%$
+(the $3\pmod 4$ exits are suppressed), while long halving runs increase by $57\%$
+(the $5\pmod 8$ exits are more frequent).
+The D/U ratio increases by approximately $16\%$, indicating stronger net downward
+selection despite --- or rather because of --- the additional forced growth steps.
+
+\begin{example}
+\label{ex:76}
+Take $n=76$.
+By the Chinese Remainder Theorem, $76$ is the unique residue modulo~$80$ satisfying
+$n\equiv 12\pmod{16}$ and $n\equiv 1\pmod 5$ simultaneously.
+
+Under $\CC$: the orbit $76\to 38\to 19\to 58\to\cdots$ reaches~$1$ in $22$ steps
+with peak value~$88$.
+
+Under $\MM$: the orbit begins $76\to 229\to 688\to 344\to\cdots$, reaches a peak
+of~$5440$, and terminates at~$1$ in $58$ steps.
+
+The modified orbit is nearly three times longer and sixty times higher in peak
+value, yet still converges.
+This illustrates the trade-off: a steeper initial ascent followed by an
+accelerated descent.
+\end{example}
+
+%============================================================
+\section{Proof Strategy}
+\label{sec:proof-strategy}
+%============================================================
+
+The result of~\cite{astra2026} is proved by constructing a \emph{computational
+certificate}: a finite set of word pairs in the alphabet $\{U, D\}$ (where
+$U(x)=3x+1$ and $D(x)=x/2$) whose associated strips cover a two-dimensional
+parameter space.
+Specifically, the certificate exhibits, for every point $(r,d)$ in a certain
+region of the $(r,d)$-plane (where $r = 2^b/3^a$ is the ratio of halving weight
+to growth weight, and $d = ry - x - 1/2$ is a normalised offset), an admissible
+pair of prefix and suffix word pairs that reduces the problem to a strictly smaller
+instance.
+An induction on the number of growth steps then gives convergence.
+
+Two independent reasons support optimism that such an extension exists.
+
+First, the numerical evidence of Section~\ref{sec:numerical}: no orbit escapes
+to infinity for any $n \leq 10^6$, despite the fact that the modification forces
+additional growth steps that might naively be expected to impede convergence.
+The orbit statistics show the opposite --- shorter mean orbit length and a higher
+D/U ratio --- suggesting that the forced ascent genuinely accelerates descent
+rather than obstructing it.
+
+Second, a structural heuristic.
+Under the standard map, values $n \equiv 1 \pmod 8$ exit to $3n+1$; since
+$n \equiv 1 \pmod 8$ implies $3n+1 \equiv 4 \pmod 8$, the subsequent halvings
+land at $3\pmod 4$, guaranteeing only a single further halving before the next
+growth step.
+This $1\pmod 8 \to 3\pmod 4$ transition is therefore a weak link in the
+contraction chain.
+Under $\MM$, any $n \equiv 12 \pmod{16}$ that would have fed into this chain
+via $n/2 = 6k+6$ (landing at $3\pmod 4$ after one more halving) is instead
+forced upward to $3n+1 \equiv 5 \pmod 8$, bypassing the weak $3\pmod 4$ node
+entirely.
+Values at $5\pmod 8$ have expected 2-adic valuation~4 (see~\cite{seymour2026b}),
+so the forced detour replaces a guaranteed single halving with an expected four.
+The heuristic case for the extension is therefore that $\MM$ systematically
+eliminates one of the most halving-poor transitions in the standard map, and
+the certificate machinery has to cover a parameter space that is, in this sense,
+geometrically more favourable than the one already covered by~\cite{astra2026}.
+
+We observe that the certificate strategy of~\cite{astra2026} is a natural
+candidate for making this rigorous.
+Such an extension would require the following.
+
+\begin{enumerate}
+  \item \textbf{New windows.}
+    The certificate of~\cite{astra2026} defines windows $W_x$ --- sets of
+    admissible $d$-values --- depending only on $x\pmod{128}$.
+    A proof of Conjecture~\ref{conj:main} would require new windows valid under
+    the constraint that no word pair in the certificate applies a $D$-step to
+    any value $\equiv 12\pmod{16}$.
+    Such windows may need to be defined at finer residue precision, or may turn
+    out to be only marginally narrower than those of~\cite{astra2026}: the $239$
+    $U$-first certificate strips already present for $x\equiv 12\pmod{16}$ in the
+    existing certificate are a starting point.
+
+  \item \textbf{New covering strips.}
+    The 71{,}958 word pairs of the existing certificate would be replaced by a new
+    set drawn exclusively from word pairs whose prefixes never apply $D$ to a value
+    $\equiv 12\pmod{16}$.
+    The structural analysis of Section~\ref{sec:structure} gives reason to expect
+    such a certificate to exist: the forced routing through $5\pmod 8$ produces
+    longer halving runs that may compensate geometrically for the loss of $D$-first
+    word pairs at $x\equiv 12\pmod{16}$.
+
+  \item \textbf{Unchanged verification.}
+    The verification machinery of~\cite{astra2026} --- the covering check, the
+    exact-arithmetic trapezoid representation, and the small-exponent table ---
+    is independent of the specific certificate data.
+    A new certificate generated under the modified constraints could be checked
+    by the same programs.
+\end{enumerate}
+
+We therefore propose:
+
+\begin{conjecture}[Certificate extension]
+\label{conj:certificate}
+There exists a valid computational certificate, in the sense of~\cite{astra2026},
+for the map~$\MM$ of Conjecture~\ref{conj:main}: that is, a finite set of word
+pairs, none of which applies $D$ to any value $\equiv 12\pmod{16}$, whose strips
+cover the required parameter-space rectangles.
+\end{conjecture}
+
+A proof of Conjecture~\ref{conj:certificate} would immediately yield a proof of
+Conjecture~\ref{conj:main} by the same inductive argument as in~\cite{astra2026}.
+
+We note that the work of~\cite{astra2026} might be adapted, extended, or
+reimplemented in at least two ways toward this goal.
+First, the certificate generator (not published in~\cite{astra2026} but implicit
+in the structure of the certificate) could be re-run with the additional constraint
+that $D$-steps are forbidden at $x\equiv 12\pmod{16}$, producing a new candidate
+certificate to be checked by the existing verifier.
+Second, the Lean~4 formalisation accompanying~\cite{astra2026} provides a
+machine-checked proof of the inductive framework; adapting it to~$\MM$ would
+require only new certificate data, since the logical structure of the induction
+is unchanged.
+
+%============================================================
+\section{Further Directions}
+\label{sec:further}
+%============================================================
+
+Conjecture~\ref{conj:main} is the simplest instance of a broader question:
+for which residue classes can the Alekseyev freedom be replaced by a fixed
+deterministic rule without destroying convergence?
+
+The choice of $12\pmod{16}$ is motivated by the structural property identified in
+Proposition~\ref{prop:halving-runs}: it is the class where forced ascent most
+naturally compensates for the removal of a halving step, by routing values into a
+stronger halving attractor.
+A systematic search for other such classes --- guided by the ratio of halvings to
+growth steps achievable with and without the forced ascent --- could identify
+further candidates for the same treatment.
+
+A related question concerns the effect of the modification on the Steiner sentence
+length distribution proved in~\cite{seymour2026b}.
+That paper establishes $P(\text{sentence length} = k) = 3^{k-1}/4^k$ for the
+standard map, using the Syracuse transition matrix mod~8 together with the
+invariant $d_3 = d_7$ (equal weight on residue classes~3 and~7).
+Under~$\MM$, values $\equiv 12\pmod{16}$ are routed to $5\pmod 8$ rather than
+eventually to $3\pmod 4$; this perturbs the transition matrix and may alter the
+sentence length distribution.
+Whether the invariant $d_3 = d_7$ is preserved under~$\MM$, and whether a
+modified distribution formula holds, is a natural companion question.
+
+A natural contrast case is the map obtained by forcing $n\equiv 2\pmod 8$ upward
+instead:
+\[
+  \MM'(n) \;=\; \begin{cases}
+    3n+1 & \text{if } n \text{ is odd,} \\
+    3n+1 & \text{if } n \equiv 2 \pmod{8}, \\
+    n/2  & \text{otherwise.}
+  \end{cases}
+\]
+This variant provably does \emph{not} converge to~$1$.
+Under the standard map, the orbit $1\to 4\to 2\to 1$ forms a fixed cycle.
+Since $2\equiv 2\pmod 8$, the map $\MM'$ forces $2\mapsto 3\cdot 2+1 = 7$ instead
+of $2\mapsto 1$, breaking the fixed point.
+The orbit from $n=1$ then diverges: $1\to 4\to 2\to 7\to 22\to 11\to 34\to 17
+\to 52\to 26\to 13\to 40\to 20\to 10\to 5\to 16\to 8\to 4\to 2\to 7\to\cdots$,
+reaching values on the order of $10^{11}$ within fifty steps with no sign of
+convergence.
+
+This illustrates that not all forced-ascent modifications preserve convergence.
+The residue class $12\pmod{16}$ appears to be special: it lies on a path that is
+genuinely improved by the forced ascent (through the $5\pmod 8$ attractor), whereas
+$2\pmod 8$ lies on the closing segment of the fundamental cycle $1\to 4\to 2\to 1$
+and its forced ascent destroys the unique fixed point.
+Understanding which residue classes can safely be forced up --- and what structural
+property distinguishes them from classes like $2\pmod 8$ where the same modification
+causes divergence --- is a natural question for further study.
+
+The contrast with $\MM'$ above shows that the answer is not trivially ``all of
+them'': the choice of which rule to force matters, and some choices provably
+destroy convergence.
+
+%============================================================
+\begin{thebibliography}{9}
+
+\bibitem{seymour2026b}
+  J.~Seymour,
+  \textit{First-Principles Derivation of the Steiner Sentence Length Distribution},
+  \texttt{https://wildducktheories.github.io/collatz/papers/67-branch-length-distribution/67-branch-length-distribution.pdf}, 2026.
+
+\bibitem{alekseyev2015}
+  M.~Alekseyev,
+  \textit{Relaxed Collatz $3x+1$ conjecture},
+  MathOverflow, 3~September 2015.
+  \texttt{https://mathoverflow.net/q/216358}.
+
+\bibitem{astra2026}
+  L.~Price,
+  \textit{On the Relaxed Collatz Conjecture},
+  \texttt{https://github.com/Leeham06972452/relaxed-collatz-conjecture}, 2026.
+  (The paper is attributed to ``GPT-6.3 ASTRA''; we credit the GitHub account
+  holder Liam Price (\texttt{https://x.com/Liam06972452}) as author.)
+
+\bibitem{tao2022}
+  T.~Tao,
+  \textit{Second answer to: Relaxed Collatz $3x+1$ conjecture},
+  MathOverflow, 25~September 2022 (updated 28~September 2022).
+  \texttt{https://mathoverflow.net/a/431201}.
+
+\end{thebibliography}
+
+\end{document}

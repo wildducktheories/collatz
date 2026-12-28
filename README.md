@@ -38,6 +38,28 @@ Companion visualisation: [Mediant Parity app](https://wildducktheories.github.io
 
 ---
 
+### Paper 60 — A Deterministic Strengthening of the Relaxed Collatz Conjecture *(working paper)*
+[PDF](https://wildducktheories.github.io/collatz/papers/60-12-mod-16/60-12-mod-16.pdf) | [Source](https://wildducktheories.github.io/collatz/papers/60-12-mod-16/60-12-mod-16.tex)
+
+Introduces a deterministic map $\mathcal{M}$ that coincides with the standard Collatz map except on
+the residue class $n \equiv 12 \pmod{16}$, where it applies $n \mapsto 3n+1$ in place of $n \mapsto n/2$.
+Conjectures that every positive integer eventually reaches $1$ under $\mathcal{M}$.
+
+The conjecture is strictly stronger than the Alekseyev relaxed Collatz conjecture and the result of
+Price (2026) with respect to the target value $1$: those results guarantee the existence of *some*
+path to $1$ under a non-deterministic relaxation, whereas this conjecture asserts convergence of a
+single fixed deterministic map.
+
+The structural mechanism is identified: forcing $n \equiv 12 \pmod{16}$ upward routes all such values
+through $5 \pmod{8}$, which guarantees at least four consecutive halvings, replacing the weak
+$3 \pmod{4}$ halving attractor (one guaranteed halving) of the standard map. This eliminates the
+$1 \pmod{8} \to 3 \pmod{4}$ transition — the weakest link in the standard contraction chain — and
+increases the D/U ratio by approximately 16% across tested orbits. Verified for all $n \leq 10^6$.
+The certificate-based proof strategy of Price (2026) is identified as the natural candidate for
+extension to a proof.
+
+---
+
 ### Paper 64 — Rigidity of the Syracuse Transition Matrix *(working paper)*
 [PDF](https://wildducktheories.github.io/collatz/papers/64-transitions/64-transitions.pdf) | [Source](https://wildducktheories.github.io/collatz/papers/64-transitions/64-transitions.tex)
 
