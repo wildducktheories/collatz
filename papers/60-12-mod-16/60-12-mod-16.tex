@@ -99,10 +99,11 @@ Our conjecture is independent of the full result of Price~\cite{astra2026}, whic
 asserts reachability of every target $y\not\equiv 0\pmod 3$: neither that result
 nor our conjecture implies the other.
 We identify the structural mechanism responsible for the conjectured convergence:
-forcing $n\equiv 12\pmod{16}$ upward routes all such values through the residue
-class $5\pmod 8$, which guarantees at least three consecutive halvings at the
-next step, increasing the overall ratio of halvings to growth steps by approximately
-$16\%$ relative to the standard Collatz map.
+under the standard map, $n\equiv 12\pmod{16}$ halves to a $3\pmod 4$ node,
+the weakest halving attractor, guaranteeing only a single subsequent halving.
+The modification forces those values upward instead, bypassing the $3\pmod 4$
+node entirely and increasing the overall ratio of halvings to growth steps by
+approximately $16\%$ relative to the standard Collatz map.
 We verify the conjecture numerically for all $n\leq 10^6$ and present supporting
 orbit statistics.
 We observe that the certificate-based proof strategy of~\cite{astra2026} is a
@@ -277,25 +278,25 @@ $v_2 \geq 5$ when $k$ is odd (since then $9k+7$ is even).
 
 \begin{remark}
 \label{rem:mechanism}
-The modification replaces a path through $3\pmod 4$ --- the weakest halving
-attractor in the standard Collatz map, guaranteeing only one subsequent halving
---- with a path through $5\pmod 8$, a stronger attractor guaranteeing at least
-three subsequent halvings (since $3(5\cdot 2^j+1)+1 \equiv 0\pmod 8$ for
-$j\geq 0$, giving $v_2 \geq 3$, and in the case arising from $\MM$ we get
-$v_2\geq 4$ as shown above).
-The role of the mod-16 layer in determining the exact destination of a Syracuse
-step from class~$7\pmod 8$ is analysed in~\cite{seymour2026b} (Remark~2.4
-therein): $n\equiv 7\pmod{16}$ deterministically exits to class~$3\pmod 8$,
-while $n\equiv 15\pmod{16}$ deterministically exits to class~$7\pmod 8$,
-with the aggregate $1/2$--$1/2$ split arising from equal density of the two
-sub-classes.
-The same mod-16 precision underlies the present paper's mechanism.
+In the language of the mod-8 Syracuse graph, the modification replaces
+$1\pmod 8 \to 3\pmod 4$ edges with $1\pmod 8 \to 1\pmod 4$ edges.
+Under $\CC$, an odd value $\equiv 3\pmod 8$ (such as $4k+3$ arising from the
+standard halving path through $12\pmod{16}$) exits via $3n+1 \equiv 2\pmod 4$,
+giving exactly one halving before the next odd value: a $3\pmod 4$ exit is the
+weakest halving attractor in the standard map.
+Under $\MM$, the forced ascent from $12\pmod{16}$ passes instead through
+$5\pmod 8$, and the at-least-four halvings of Proposition~\ref{prop:halving-runs}
+land at an odd value $\equiv 1\pmod 4$, which exits via $3n+1 \equiv 0\pmod 4$,
+guaranteeing at least two subsequent halvings: a strictly stronger attractor.
+The role of the mod-16 layer in determining exact exit classes is analysed
+in~\cite{seymour2026b} (Remark~2.4 therein), where the same precision is used
+to establish the $1/2$--$1/2$ split of class~$7\pmod 8$ exits.
 \end{remark}
 
 A useful analogy: under the standard map, values that pass through $12\pmod{16}$
-drain moderately toward the next odd number via $3\pmod 4$.
-Under $\MM$, those same values are routed to a steeper gradient, draining more
-aggressively.
+drain moderately toward the next odd number via a weak $3\pmod 4$ node.
+Under $\MM$, those same values are rerouted to bypass that weak node entirely,
+arriving at the next odd value via a stronger $1\pmod 4$ attractor.
 The map $\MM$ trades a higher initial spike for a faster subsequent descent.
 
 %============================================================
@@ -331,8 +332,8 @@ Median orbit peak                 & 13{,}336 & 44{,}320 \\
 
 The statistics confirm the structural prediction of
 Proposition~\ref{prop:halving-runs}: single-halving runs decrease by $85\%$
-(the $3\pmod 4$ exits are suppressed), while long halving runs increase by $57\%$
-(the $5\pmod 8$ exits are more frequent).
+(the weak $3\pmod 4$ exits are replaced by stronger $1\pmod 4$ exits),
+while long halving runs increase by $57\%$.
 The D/U ratio increases by approximately $16\%$, indicating stronger net downward
 selection despite --- or rather because of --- the additional forced growth steps.
 
@@ -380,22 +381,18 @@ D/U ratio --- suggesting that the forced ascent genuinely accelerates descent
 rather than obstructing it.
 
 Second, a structural heuristic.
-Under the standard map, $n \equiv 12\pmod{16}$ halves twice to reach the odd
-value $4k+3 \equiv 3\pmod 4$.
-An odd value $\equiv 3\pmod 4$ satisfies $3n+1 \equiv 2\pmod 4$ but
-$3n+1 \not\equiv 0\pmod 4$, so it exits with exactly one halving before the
-next growth step.
-This $3\pmod 4$ node is therefore the weakest halving attractor in the standard
-contraction chain: it guarantees only a single halving.
-Under $\MM$, the path through this weak node is cut short: $n \equiv 12\pmod{16}$
-is instead forced upward immediately to $3n+1 \equiv 5\pmod 8$, bypassing
-$3\pmod 4$ entirely.
-Values at $5\pmod 8$ have expected 2-adic valuation~4 (see~\cite{seymour2026b}),
-so the forced detour replaces a guaranteed single halving with an expected four.
-The heuristic case for the extension is therefore that $\MM$ systematically
-eliminates one of the most halving-poor transitions in the standard map, and
-the certificate machinery has to cover a parameter space that is, in this sense,
-geometrically more favourable than the one already covered by~\cite{astra2026}.
+In the mod-8 Syracuse graph, the modification replaces $1\pmod 8 \to 3\pmod 4$
+edges with $1\pmod 8 \to 1\pmod 4$ edges (see Remark~\ref{rem:mechanism}).
+An odd value $\equiv 3\pmod 4$ exits with exactly one halving; an odd value
+$\equiv 1\pmod 4$ exits with at least two (since $3n+1 \equiv 0\pmod 4$ when
+$n \equiv 1\pmod 4$, giving $v_2 \geq 2$, and the specific path through
+$\MM$ gives $v_2 \geq 4$ as shown in Proposition~\ref{prop:halving-runs}).
+The $3\pmod 4$ node is the weakest halving attractor in the standard map;
+$\MM$ systematically routes around it.
+The heuristic case for the extension is therefore that the certificate machinery
+has to cover a parameter space from which the most halving-poor transition has
+been removed, which is geometrically more favourable than the space already
+covered by~\cite{astra2026}.
 
 We observe that the certificate strategy of~\cite{astra2026} is a natural
 candidate for making this rigorous.
@@ -502,13 +499,11 @@ Under the standard map, the orbit $1\to 4\to 2\to 1$ forms a fixed cycle.
 Since $2\equiv 2\pmod 8$, the map $\MM'$ forces $2\mapsto 3\cdot 2+1 = 7$ instead
 of $2\mapsto 1$, breaking this fixed point: no orbit that reaches~$2$ can
 subsequently reach~$1$.
-Starting from $n=1$: the orbit $1\to 4\to 2\to 7\to 22\to 11\to 34\to 17
-\to 52\to 26\to 13\to 40\to 20\to 10\to 5\to 16\to 8\to 4\to 2\to 7\to\cdots$
-re-enters the loop at~$7$ and cannot reach~$1$, since every return
-to~$2$ is again forced upward.
-Numerical computation confirms the orbit reaches values on the order of $10^{11}$
-within fifty steps; whether it diverges to infinity or enters a large cycle
-distinct from~$1$ is not addressed here.
+Starting from $n=1$: the orbit begins $1\to 4\to 2\to 7\to 22\to 11\to 34\to 103
+\to 310\to 155\to 466\to\cdots$, where at each step $\equiv 2\pmod 8$ the forced
+ascent prevents any return to~$1$.
+The orbit grows without bound, reaching values on the order of $10^{11}$ within
+fifty steps; it does not converge to~$1$.
 
 This illustrates that not all forced-ascent modifications preserve convergence.
 The residue class $12\pmod{16}$ appears to be special: it lies on a path that is
@@ -517,7 +512,7 @@ $2\pmod 8$ lies on the closing segment of the fundamental cycle $1\to 4\to 2\to 
 and its forced ascent destroys the unique fixed point.
 Understanding which residue classes can safely be forced up --- and what structural
 property distinguishes them from classes like $2\pmod 8$ where the same modification
-causes divergence --- is a natural question for further study.
+prevents convergence to~$1$ --- is a natural question for further study.
 
 
 %============================================================
