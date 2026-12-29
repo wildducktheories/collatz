@@ -94,11 +94,11 @@ We ask whether this non-rigidity stabilises across scales: does there exist
 $k_0$ such that for all $k \geq k_0$, the target class mod~$8$ of $n\equiv
 5\pmod 8$ is the same for $n$ and $n + 4^k$ (i.e.\ the target is determined
 by $n \bmod 4^k$ alone)?
-The answer is no.
-For every $k \geq 1$, there are exactly four residues $n\pmod{4^k}$ in
-$[0, 4^k)$ where the target class mod~$8$ of $8n+5$ differs from that of
-$8(n+4^k)+5$.
-These four exceptional residues are
+Empirical evidence strongly suggests the answer is no.
+For every $k \geq 1$ tested (up to $k = 10$), there are exactly four residues
+$n\pmod{4^k}$ in $[0, 4^k)$ where the target class mod~$8$ of $8n+5$ differs
+from that of $8(n+4^k)+5$.
+These four exceptional residues appear to be
 \[
   n \;\equiv\; \frac{2(4^{k-1}-1)}{3} + i \cdot 4^{k-1} \pmod{4^k},
   \quad i = 0, 1, 2, 3,
@@ -109,10 +109,10 @@ versus scale~$k+1$).
 The base of the exceptional family, $r_k = 2(4^{k-1}-1)/3$, is the
 exceptional residue sequence of~\cite{paper64}, which converges $2$-adically
 to $-2/3$.
-The non-rigidity of $5\pmod 8$ is therefore not an artefact of insufficient
-resolution: it is a permanent structural feature at every scale, driven by the
-same sequence of anomalously high $v_2$ values that underlies the rigidity
-analysis of~\cite{paper64}.
+If this pattern holds for all~$k$, the non-rigidity of $5\pmod 8$ is not an
+artefact of insufficient resolution: it is a permanent structural feature at
+every scale, driven by the same sequence of anomalously high $v_2$ values that
+underlies the rigidity analysis of~\cite{paper64}.
 \end{abstract}
 
 \tableofcontents
@@ -187,8 +187,8 @@ Equivalently, $D_k$ is the set of $n\bmod 4^k$ where the target class mod~$8$
 changes when $n$ is incremented by $4^k$ (i.e.\ one binary digit is appended
 to the $4$-adic expansion).
 
-\begin{observation}
-\label{obs:four-forever}
+\begin{conjecture}
+\label{conj:four-forever}
 For every $k \geq 1$, $|D_k| = 4$.
 The elements of~$D_k$ are
 \[
@@ -197,7 +197,9 @@ The elements of~$D_k$ are
 \]
 and the four transitions (target mod~$8$ at scale~$k$ versus scale~$k+1$)
 are always $\{1\to 7,\; 5\to 1,\; 1\to 5,\; 3\to 7\}$.
-\end{observation}
+\end{conjecture}
+
+This has been verified computationally for all $k \leq 10$.
 
 The data for $k = 1, \ldots, 6$ is shown in Table~\ref{tab:scale-diffs}.
 
@@ -245,23 +247,19 @@ the target falls in.
 
 \begin{proposition}
 \label{prop:permanent}
-For no $k_0$ does the target class $\Sm(8n+5)\bmod 8$ become independent of
-$n\bmod 4^k$ for all $k \geq k_0$.
-That is, $|D_k| \geq 4 > 0$ for all $k \geq 1$, so the non-rigidity of
-$5\pmod 8$ persists at every scale.
+If Conjecture~\ref{conj:four-forever} holds, then for no $k_0$ does the
+target class $\Sm(8n+5)\bmod 8$ become independent of $n\bmod 4^k$ for all
+$k \geq k_0$.
+That is, $|D_k| > 0$ for all $k \geq 1$, and the non-rigidity of $5\pmod 8$
+persists at every scale.
 \end{proposition}
 
 \begin{proof}
-At each scale~$k$, the four residues $r_{k-1} + i\cdot 4^{k-1}$ for
-$i=0,1,2,3$ are distinct elements of $[0, 4^k)$ at which the target class
-changes (verified computationally for $k\leq 10$ and consistent with the
-structure of the exceptional residue sequence of~\cite{paper64}).
-Since these four elements are present at every $k$, $|D_k| \geq 4 > 0$,
-and the non-rigidity does not vanish at any finite scale.
-
-We observe computationally that $|D_k| = 4$ exactly for all $k\leq 10$,
-suggesting the lower bound is tight; a proof that no additional exceptional
-residues arise beyond those identified would complete the picture.
+Conjecture~\ref{conj:four-forever} asserts $|D_k| = 4$ for all $k \geq 1$,
+which immediately gives $|D_k| > 0$.
+Unconditionally, computational verification for $k \leq 10$ confirms that
+the four residues $r_{k-1} + i\cdot 4^{k-1}$ ($i=0,1,2,3$) are present in
+$D_k$ at each tested scale, giving $|D_k| \geq 4 > 0$ for $k \leq 10$.
 \end{proof}
 
 %============================================================
@@ -275,13 +273,14 @@ $r_k = (4^k - 1)/3$ (in the notation of that paper, working with odd residues
 directly rather than via the $8n+5$ parameterisation used here).
 All other rows are rigid arithmetic identities.
 
-The present observation refines this: even within the non-rigid class
+The present conjecture refines this: even within the non-rigid class
 $5\pmod 8$, the non-rigidity does not localise to a single residue at
 sufficiently fine scale.
 Instead it spreads: at scale~$k$ there are four exceptional points, not one,
 because the single exceptional residue mod~$4^k$ generates four distinct
 residues mod~$4^{k+1}$ that all exhibit non-rigid behaviour.
-The non-rigidity is self-similar and permanent.
+If Conjecture~\ref{conj:four-forever} holds, the non-rigidity is self-similar
+and permanent.
 
 Paper~67~\cite{paper67} establishes the Steiner sentence length distribution
 $P(\text{length} = k) = 3^{k-1}/4^k$ using the aggregate $1/4$ transition
@@ -299,10 +298,11 @@ If $|D_k| = 0$ for some $k_0$ and all $k \geq k_0$, the Syracuse map would
 act as a finite-state machine on $\ZZ/4^{k_0}\ZZ$: trajectories could be
 analysed by finite transition graphs, and convergence arguments could in
 principle be closed by finite case analysis.
-The permanence of $|D_k| = 4 > 0$ rules this out for the class $5\pmod 8$.
-No finite modular truncation captures the full dynamics of this class: there
-is always a residue mod~$4^k$ at which the transition behaviour changes at
-the next scale.
+If Conjecture~\ref{conj:four-forever} holds, the permanence of $|D_k| = 4 > 0$
+rules this out for the class $5\pmod 8$:
+no finite modular truncation would capture the full dynamics, since there is
+always a residue mod~$4^k$ at which the transition behaviour changes at the
+next scale.
 
 The underlying reason is that the exceptional residues $r_k \to -2/3$ in
 $\ZZ_2$ are approaching the $2$-adic fixed point of the map $n\mapsto -1/3$
@@ -341,6 +341,41 @@ Whether the self-similar structure of the exceptional family --- converging
 $2$-adically to $-2/3$ --- is itself amenable to a $2$-adic analytic argument
 is a natural question.
 \end{remark}
+
+%============================================================
+\section{Future Directions}
+\label{sec:future}
+%============================================================
+
+The main open problem is to prove Conjecture~\ref{conj:four-forever}.
+This breaks into two parts:
+
+\begin{enumerate}
+  \item \textbf{Lower bound (formula correctness):} Prove that the four
+    residues $r_{k-1} + i\cdot 4^{k-1}$ ($i=0,1,2,3$) always lie in~$D_k$.
+    This requires showing that at these specific residues, $v_2(3(8n+5)+1)$
+    is large enough that adding $8\cdot 4^k$ to the argument shifts which
+    mod-8 class the target falls in.
+    The 2-adic structure of the exceptional residue sequence $r_k \to -2/3$
+    (established in~\cite{paper64}) is the natural starting point.
+
+  \item \textbf{Upper bound (completeness):} Prove that no residues outside
+    the identified four lie in~$D_k$.
+    This requires showing that for all $n \notin \{r_{k-1} + i\cdot 4^{k-1}\}$,
+    the valuation $v_2(3(8n+5)+1)$ is stable enough under the shift $n \mapsto
+    n + 4^k$ that the target class mod~$8$ is unchanged.
+
+\end{enumerate}
+
+A second direction is \textbf{formalisation}.
+The rigid-class results of Paper~64 have been machine-verified in Lean~4/Mathlib.
+Conjecture~\ref{conj:four-forever} and Proposition~\ref{prop:permanent} are
+natural candidates for the same treatment: the conjecture is a precise
+arithmetic statement about $v_2$ valuations and residue classes, with no
+measure theory or asymptotic arguments involved, and the computational evidence
+up to $k = 10$ provides concrete test cases for a Lean proof strategy.
+Formalisation would also sharpen the boundary between what is proved and what
+remains open in the rigidity analysis of the Syracuse map.
 
 %============================================================
 \begin{thebibliography}{9}
