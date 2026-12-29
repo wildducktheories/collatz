@@ -278,26 +278,48 @@ $v_2 \geq 5$ when $k$ is odd (since then $9k+7$ is even).
 
 \begin{remark}
 \label{rem:mechanism}
-In the language of the mod-8 Syracuse graph, the modification replaces
-$1\pmod 8 \to 3\pmod 4$ edges with $1\pmod 8 \to 1\pmod 4$ edges.
-Under $\CC$, an odd value $\equiv 3\pmod 8$ (such as $4k+3$ arising from the
-standard halving path through $12\pmod{16}$) exits via $3n+1 \equiv 2\pmod 4$,
-giving exactly one halving before the next odd value: a $3\pmod 4$ exit is the
-weakest halving attractor in the standard map.
-Under $\MM$, the forced ascent from $12\pmod{16}$ passes instead through
-$5\pmod 8$, and the at-least-four halvings of Proposition~\ref{prop:halving-runs}
-land at an odd value $\equiv 1\pmod 4$, which exits via $3n+1 \equiv 0\pmod 4$,
-guaranteeing at least two subsequent halvings: a strictly stronger attractor.
+The effect of $\MM$ on the Syracuse graph is best understood at the mod-16
+level.
+Under $\CC$, a $1\pmod 4$ odd node $m$ with $3m+1 \equiv 12\pmod{16}$ exits
+via one halving of $3m+1$ to reach $6\pmod 8$, then a second halving to reach a
+$3\pmod 4$ odd node — the weakest halving attractor, guaranteeing only one
+subsequent halving.
+Under $\MM$, the $12\pmod{16}$ even value is forced upward instead of halved,
+so the edge from $m$ to the $3\pmod 4$ node is removed entirely.
+
+The replacement edge does not go directly to a $1\pmod 4$ node in one step.
+Instead, a forced ascent at $12\pmod{16}$ produces a $5\pmod 8$ odd node, which
+after at least four halvings (Proposition~\ref{prop:halving-runs}) lands at a
+$1\pmod 4$ odd node $m'$.
+If $3m'+1 \equiv 12\pmod{16}$, the process repeats: $m'$ is again rerouted
+through a forced ascent, producing another $5\pmod 8$ node and another chain of
+halvings to a $1\pmod 4$ node $m''$.
+This chain of $12\pmod{16}$ forced steps continues until reaching a $1\pmod 4$
+odd node $m^*$ with $3m^*+1 \not\equiv 12\pmod{16}$, at which point the orbit
+exits the chain normally.
+
+As a concrete illustration, the path from $n=19$ under $\MM$ passes through
+two consecutive forced steps: $44\equiv 12\pmod{16}$ is forced up to the odd
+node $133$, which after halvings reaches the $1\pmod 4$ node $25$; since
+$3\cdot 25+1 = 76\equiv 12\pmod{16}$, a second forced step occurs, producing
+the odd node $229$ and continuing to $688$.
+Under $\CC$, the same path would have passed through the $3\pmod 4$ node $19$
+(reached from $44$ via $44\to 22\to 11$... but $11\equiv 3\pmod 4$, exiting
+with a single halving) with no forced detour.
+
+The net effect is that $\MM$ removes all outbound edges in the Syracuse graph
+from $1\pmod 4$ nodes whose standard exit would pass through a $12\pmod{16}$
+value en route to a $3\pmod 4$ node, replacing them with chains of forced
+ascents that bypass $3\pmod 4$ entirely.
 The role of the mod-16 layer in determining exact exit classes is analysed
-in~\cite{seymour2026b} (Remark~2.4 therein), where the same precision is used
-to establish the $1/2$--$1/2$ split of class~$7\pmod 8$ exits.
+in~\cite{seymour2026b} (Remark~2.4 therein).
 \end{remark}
 
 A useful analogy: under the standard map, values that pass through $12\pmod{16}$
 drain moderately toward the next odd number via a weak $3\pmod 4$ node.
-Under $\MM$, those same values are rerouted to bypass that weak node entirely,
-arriving at the next odd value via a stronger $1\pmod 4$ attractor.
-The map $\MM$ trades a higher initial spike for a faster subsequent descent.
+Under $\MM$, those same values are rerouted through chains of forced ascents
+that bypass $3\pmod 4$ entirely, at the cost of a higher initial spike but with
+a faster subsequent descent.
 
 %============================================================
 \section{Numerical Evidence}
@@ -307,6 +329,38 @@ The map $\MM$ trades a higher initial spike for a faster subsequent descent.
 We verified Conjecture~\ref{conj:main} for all $n\leq 10^6$ with no failures.
 Table~\ref{tab:stats} compares orbit statistics for $\CC$ and $\MM$ over
 $n = 1, \ldots, 10{,}000$.
+
+\begin{observation}
+\label{obs:uniqueness}
+Among all eight even residue classes modulo~$16$, the class $n\equiv 12\pmod{16}$
+is the \emph{unique} class for which forcing the upward step preserves convergence
+to~$1$ for all $n\leq 10{,}000$.
+For each of the other seven even classes $r \in \{0,2,4,6,8,10,14\}$, forcing
+$n\mapsto 3n+1$ whenever $n\equiv r\pmod{16}$ produces a verified non-trivial
+cycle disjoint from~$\{1\}$; orbits that enter this cycle never reach~$1$.
+The cycles and their key parameters are:
+
+\begin{center}
+\begin{tabular}{crrrl}
+\toprule
+$r$ & Failure mode & Cycle length & Cycle min & Cycle max \\
+\midrule
+ 0 & cycle  &  44 &     37 &  13{,}108 \\
+ 2 & cycle  &  57 &     11 &  26{,}944 \\
+ 4 & cycle  &  13 &     20 &       184 \\
+ 6 & cycle  &  26 &      7 &       520 \\
+ 8 & escape &  \multicolumn{3}{l}{orbit grows without bound} \\
+10 & escape &  \multicolumn{3}{l}{orbit grows without bound} \\
+14 & cycle  &  13 &     14 &       196 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The failures therefore come in two kinds: for $r \in \{0,2,4,6,14\}$ the forced
+map admits a non-trivial cycle that traps orbits away from~$1$; for $r \in \{8,10\}$
+orbits appear to escape to infinity (values exceeding $10^{6000}$ within $10^5$ steps).
+The residue class $12\pmod{16}$ is distinguished by the absence of either phenomenon.
+\end{observation}
 
 \begin{table}[H]
 \centering
@@ -514,6 +568,52 @@ Understanding which residue classes can safely be forced up --- and what structu
 property distinguishes them from classes like $2\pmod 8$ where the same modification
 prevents convergence to~$1$ --- is a natural question for further study.
 
+
+%============================================================
+\appendix
+\section*{Errata (v0.1 $\to$ current)}
+\addcontentsline{toc}{section}{Errata}
+%============================================================
+
+The following corrections have been made since the initial publication of v0.1.
+
+\begin{enumerate}
+
+  \item \textbf{Abstract: independence claim ambiguous.}
+    The original abstract stated ``Neither result implies the other'' immediately
+    after saying the conjecture is strictly stronger than the relaxed conjecture
+    with target~$1$.
+    This was ambiguous: a proof of Conjecture~\ref{conj:main} \emph{does} imply
+    the relaxed conjecture with target~$1$ (the orbit of~$\MM$ is one valid witness),
+    while the full result of~\cite{astra2026} (reachability of every
+    $y\not\equiv 0\pmod 3$) and the conjecture are genuinely independent.
+    The abstract has been rewritten to separate these two claims.
+
+  \item \textbf{Abstract and Remark~\ref{rem:mechanism}: mechanism misdescribed.}
+    The original text described the mechanism as ``routing values through
+    $5\pmod 8$'', and Remark~\ref{rem:mechanism} described it as replacing
+    ``$1\pmod 8 \to 3\pmod 4$ edges with $1\pmod 8 \to 1\pmod 4$ edges''.
+    Both are inaccurate.
+    The correct description is that $\MM$ removes edges in the Syracuse graph
+    from $1\pmod 4$ odd nodes whose standard exit would pass \emph{through} a
+    $12\pmod{16}$ even value en route to a $3\pmod 4$ node.
+    These edges are replaced by chains of forced ascents at consecutive
+    $12\pmod{16}$ nodes, terminating at a $1\pmod 4$ odd node with a normal
+    (non-$12\pmod{16}$) exit.
+    Remark~\ref{rem:mechanism} has been rewritten accordingly, with the
+    path from $n=19$ as a concrete illustration.
+
+  \item \textbf{Section~\ref{sec:further}: incorrect orbit trace for $\MM'$.}
+    The original orbit trace for $\MM'$ from $n=1$ contained an error at step~6:
+    it listed $34\to 17$, but $34\equiv 2\pmod 8$, so $\MM'(34) = 3\cdot 34+1 = 103$,
+    not $17$.
+    The correct initial steps are
+    $1\to 4\to 2\to 7\to 22\to 11\to 34\to 103\to 310\to 155\to 466\to\cdots$.
+    Additionally, the original text claimed the orbit ``diverges''; this has been
+    weakened to the accurate statement that the orbit does not converge to~$1$
+    (whether it diverges to infinity or enters a large cycle is not proved here).
+
+\end{enumerate}
 
 %============================================================
 \begin{thebibliography}{9}
