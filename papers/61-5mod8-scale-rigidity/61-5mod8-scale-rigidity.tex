@@ -90,10 +90,12 @@ The class $5\pmod 8$ is the unique exception: $v_2(3n+1)$ grows without
 bound as $n$ varies, so no finite modular resolution stabilises the target.
 
 We study this non-rigidity by organising the $5\pmod 8$ elements into
-\emph{generations}: generation~$k$ is the first $4^k$ elements of the class,
-$\{5, 13, \ldots, 4^k - 3\}$.
-Generation~$k$ ($k \geq 2$) has four quarters, each of size~$4^{k-1}$; the
-first quarter is generation~$k-1$ itself.
+\emph{generations}: generation~$k$ is the set
+$G_k = \{n \equiv 5\pmod 8 \mid 5 \leq n < 4^k + 5\} = \{5, 13, \ldots, 4^k - 3\}$,
+which has $4^{k-1}/2$ elements.
+Generation~$k$ ($k \geq 2$) has four quarters, each of size~$4^{k-2}/2$,
+obtained by partitioning the range $[5, 4^k+5)$ into four equal intervals of
+length~$4^{k-1}$; the first quarter is generation~$k-1$ itself.
 We ask: at which positions do the source-to-target maps of quarters $Q_2$,
 $Q_3$, $Q_4$ of generation~$k$ differ from those of $Q_1 = G_{k-1}$?
 Let $D_{k,Q}$ denote the set of positions $n \in G_{k-1}$ where the target
@@ -289,8 +291,22 @@ respectively --- three distinct targets.
 \end{conjecture}
 
 This has been verified computationally for all $4 \leq k \leq 11$.
-The regular structure emerges at $k=4$; smaller values of~$k$ do not yet
-exhibit the stable pattern.
+The threshold $k \geq 4$ is sharp: the conjecture does not apply to $k = 2$
+or $k = 3$ for structural reasons.
+
+For $k = 2$: $G_1 = \{5\}$ has only one element, and $r_0 = (4^0-1)/3 = 0
+\notin G_1$, so none of the four candidate positions $r_0 + i\cdot 1$
+($i = 0,1,2,3$) lie in $G_1$.
+The actual difference sets $D_{2,Q}$ each contain $\{5\}$, but this does not
+fit the coset pattern.
+
+For $k = 3$: $G_2 = \{5, 13\}$ has only two elements.
+The candidate positions are $r_1 + i\cdot 4 = \{1, 5, 9, 13\}$; only $n_1 = 5$
+and $n_3 = 13$ lie in $G_2$, so cosets $i=0$ and $i=2$ are absent entirely.
+The difference sets do not match the stable four-coset pattern.
+
+The regular structure first appears at $k = 4$, where $G_3$ has eight elements
+and all four positions $r_2 + i\cdot 4 = \{5, 21, 37, 53\}$ lie in $G_3$.
 
 The data for $D_{k,2}$, $D_{k,3}$, and $D_{k,4}$ at $k = 4, \ldots, 7$ is shown in
 Tables~\ref{tab:scale-diffs}--\ref{tab:scale-diffs-q4}.
