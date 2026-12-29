@@ -73,7 +73,7 @@
 \title{Permanent Non-Rigidity of the $5\pmod 8$ Syracuse Class\\
        Across All Scales}
 \author{Jon Seymour}
-\date{\today\ (v0.4)}
+\date{\today\ (v0.6)}
 %------------------------------------------------------------
 
 \begin{document}
@@ -92,16 +92,16 @@ bound as $n$ varies, so no finite modular resolution stabilises the target.
 We study this non-rigidity by organising the $5\pmod 8$ elements into
 \emph{generations}: generation~$k$ is the first $4^k$ elements of the class,
 $\{5, 13, \ldots, 4^k - 3\}$.
-Generation~$k+1$ contains four quarters of size~$4^k$; the first quarter is
-generation~$k$ itself.
+Generation~$k$ ($k \geq 2$) has four quarters, each of size~$4^{k-1}$; the
+first quarter is generation~$k-1$ itself.
 We ask: at which positions do the source-to-target maps of quarters $Q_2$,
-$Q_3$, $Q_4$ differ from those of $Q_1$ (generation~$k$)?
-Let $D_{k,Q}$ denote the set of positions in $G_k$ where $Q_Q$'s maps differ
-from $Q_1$'s.
+$Q_3$, $Q_4$ of generation~$k$ differ from those of $Q_1 = G_{k-1}$?
+Let $D_{k,Q}$ denote the set of positions $n \in G_{k-1}$ where the target
+class of $n$ differs from that of $n+(Q-1)\cdot 4^{k-1} \in Q_Q^{(k)}$.
 
 Empirical evidence for $4 \leq k \leq 11$ strongly suggests a clean answer.
 The exceptional positions are always drawn from the four cosets
-$r_{k-2} + i\cdot 4^{k-2}$ ($i=0,1,2,3$) of $4^{k-2}$ in $G_k$,
+$r_{k-2} + i\cdot 4^{k-2}$ ($i=0,1,2,3$) of $4^{k-2}$ in $G_{k-1}$,
 where $r_{k-2} = (4^{k-2}-1)/3$ converges $2$-adically to $-1/3$.
 Each coset appears in a fixed subset of quarters with a fixed transition:
 \[
@@ -110,7 +110,7 @@ Each coset appears in a fixed subset of quarters with a fixed transition:
   |D_{k,4}| = 4\ (i \in \{0,1,2,3\}).
 \]
 The coset $i=1$ gives $n = r_{k-1} = (4^{k-1}-1)/3$, the Paper~64 exceptional
-residue at scale $k-1$~\cite{paper64}; it is absent from $D_{k,2}$ but present
+residue at scale~$k-1$~\cite{paper64}; it is absent from $D_{k,2}$ but present
 in $D_{k,3}$ and $D_{k,4}$.
 
 The three rigid classes $1, 3, 7\pmod 8$ have $D_{k,Q} = \emptyset$ for all
@@ -177,50 +177,53 @@ variation is permanent and structural.
 We organise the $5\pmod 8$ elements into \emph{generations}.
 
 \begin{definition}
+\label{def:generation}
 \emph{Generation~$k$} ($k \geq 1$) is the set of the first $4^k$ elements
 of the $5\pmod 8$ class:
 \[
   G_k \;=\; \{n \equiv 5\pmod 8 \mid 5 \leq n < 4^k + 5\}
          \;=\; \{5,\, 13,\, 21,\, \ldots,\, 4^k - 3\}.
 \]
-Generation~$k+1$ has four \emph{quarters} $Q_1^{(k)}, \ldots, Q_4^{(k)}$,
-each of size~$4^k$, where $Q_j^{(k)}$ consists of elements
-$n \equiv 5\pmod 8$ with $(j-1)\cdot 4^k + 5 \leq n < j\cdot 4^k + 5$.
-In particular $Q_1^{(k)} = G_k$.
+For $k \geq 2$, generation~$k$ has four \emph{quarters}
+$Q_1^{(k)}, \ldots, Q_4^{(k)}$, each of size~$4^{k-1}$, where
+$Q_j^{(k)}$ consists of the elements $n \equiv 5\pmod 8$ with
+\[
+  (j-1)\cdot 4^{k-1} + 5 \;\leq\; n \;<\; j\cdot 4^{k-1} + 5.
+\]
+In particular, $Q_1^{(k)} = G_{k-1}$.
 \end{definition}
 
 Since $4^{k-1} \equiv 0\pmod 8$ for $k \geq 2$, every element of $Q_j^{(k)}$
 is indeed $\equiv 5\pmod 8$.
-There is a natural bijection between $Q_1^{(k)}$ and any other quarter
-$Q_j^{(k)}$: the element $n \in Q_1^{(k)}$ corresponds to
+There is a natural bijection between $Q_1^{(k)} = G_{k-1}$ and any other
+quarter $Q_j^{(k)}$: the element $n \in G_{k-1}$ corresponds to
 $n + (j-1)\cdot 4^{k-1} \in Q_j^{(k)}$.
-The \emph{inter-quarter difference set} $D_{k,Q}$ records where the
-source-to-target maps of quarter~$Q$ differ from those of $Q_1^{(k)}$.
 
 \begin{definition}
 \label{def:DkQ}
-For $k \geq 2$ and $Q \in \{1, 2, 3, 4\}$, the \emph{scale-difference set}
-for quarter~$Q$ at generation~$k$ is
+For $k \geq 2$ and $Q \in \{1, 2, 3, 4\}$, the \emph{inter-quarter
+difference set} for quarter~$Q$ at generation~$k$ is
 \[
-  D_{k,Q} \;=\; \bigl\{\, n \in Q_1^{(k)} \;\bigm|\;
+  D_{k,Q} \;=\; \bigl\{\, n \in G_{k-1} \;\bigm|\;
     \Sm(n)\bmod 8 \;\neq\; \Sm\!\left(n + (Q-1)\cdot 4^{k-1}\right)\bmod 8 \,\bigr\}.
 \]
 \end{definition}
 
-That is, $D_{k,Q}$ is the set of positions in $Q_1^{(k)}$ where the
-target class map changes between $Q_1^{(k)}$ and $Q_Q^{(k)}$.
+That is, $D_{k,Q}$ is the set of positions $n$ in $Q_1^{(k)} = G_{k-1}$
+where the target class of $n$ differs from the target class of its
+counterpart $n + (Q-1)\cdot 4^{k-1}$ in $Q_Q^{(k)}$.
 By definition $D_{k,1} = \emptyset$.
 
 For the rigid classes $1, 3, 7\pmod 8$, the analogous sets are empty at every
 generation and for every~$Q$: the target class is fully determined by
 $n\bmod 16$, and since $4^{k-1} \equiv 0\pmod{16}$ for $k \geq 3$,
-corresponding elements across any two quarters share the same residue
-mod~$16$ and therefore the same target map.
+corresponding elements across any two quarters of generation~$k$ share the
+same residue mod~$16$ and therefore the same target map.
 The class $5\pmod 8$ is different: $D_{k,Q}$ is non-empty for $Q \in \{2,3,4\}$.
 
 The four cosets $r_{k-2} + i\cdot 4^{k-2}$ for $i = 0,1,2,3$ (where
 $r_{k-2} = (4^{k-2}-1)/3$) are the candidate exceptional positions within
-$Q_1^{(k)}$.
+$G_{k-1}$.
 Empirically, each coset appears in a specific subset of $\{D_{k,2}, D_{k,3}, D_{k,4}\}$,
 with a fixed transition type, as summarised in Table~\ref{tab:coset-quarters}.
 
@@ -230,60 +233,167 @@ with a fixed transition type, as summarised in Table~\ref{tab:coset-quarters}.
 \toprule
 Coset $i$ & Value $n$ & In $D_{k,2}$? & In $D_{k,3}$? & In $D_{k,4}$? \\
 \midrule
-0 & $r_{k-2}$                         & $1\to 5$ & ---      & $1\to 5$ \\
-1 & $r_{k-2} + 4^{k-2} = r_{k-1}$    & ---      & $1\to 7$ & $1\to 5$ \\
+0 & $r_{k-2}$                          & $1\to 5$ & ---      & $1\to 5$ \\
+1 & $r_{k-2} + 4^{k-2} = r_{k-1}$     & ---      & $1\to 7$ & $1\to 5$ \\
 2 & $r_{k-2} + 2\cdot 4^{k-2}$        & $7\to 3$ & ---      & $7\to 3$ \\
 3 & $r_{k-2} + 3\cdot 4^{k-2}$        & $5\to 3$ & $5\to 1$ & $5\to 7$ \\
 \bottomrule
 \end{tabular}
-\caption{Coset membership in $D_{k,Q}$ for $Q \in \{2,3,4\}$, verified for
-  $4 \leq k \leq 11$.
+\caption{Exceptional positions in $G_{k-1}$ and their coset membership in
+  $D_{k,Q}$ for $Q \in \{2,3,4\}$, verified for $4 \leq k \leq 11$.
   Here $r_{k-2} = (4^{k-2}-1)/3$ and $r_{k-1} = (4^{k-1}-1)/3$ is the
   Paper~64 exceptional residue at scale~$k-1$.
-  Each coset has a fixed transition type in each quarter where it appears.
-  $D_{k,4} = D_{k,2} \cup D_{k,3}$ (the sets are disjoint except at coset~$3$).}
+  Each coset has a fixed transition type ($\Sm(n)\bmod 8 \to \Sm(n+(Q-1)\cdot 4^{k-1})\bmod 8$)
+  in each quarter where it appears.
+  As position sets, $D_{k,4} = D_{k,2} \cup D_{k,3}$, but the transition maps
+  are independent (coset~$3$ carries a different transition in each quarter).}
 \label{tab:coset-quarters}
 \end{table}
 
 \begin{conjecture}
 \label{conj:all-quarters}
-For every $k \geq 4$ and $Q \in \{2, 3, 4\}$, the sets $D_{k,Q}$ are as given
-in Table~\ref{tab:coset-quarters}.
-In particular:
+For $k \geq 4$, define $n_i = r_{k-2} + i\cdot 4^{k-2}$ for $i \in \{0,1,2,3\}$,
+where $r_{k-2} = (4^{k-2}-1)/3$.
+Each $n_i \in G_{k-1}$, and $n_1 = r_{k-1} = (4^{k-1}-1)/3$ is the
+Paper~64 exceptional residue at scale~$k-1$.
+
+The inter-quarter difference sets of Definition~\ref{def:DkQ} are:
 \begin{align*}
-  D_{k,2} &= \left\{\, r_{k-2} + i\cdot 4^{k-2} \;\big|\; i \in \{0, 2, 3\} \,\right\},
-    \quad \text{transitions } \{1\to 5,\; 7\to 3,\; 5\to 3\}, \\
-  D_{k,3} &= \left\{\, r_{k-2} + i\cdot 4^{k-2} \;\big|\; i \in \{1, 3\} \,\right\},
-    \quad \text{transitions } \{1\to 7,\; 5\to 1\}, \\
-  D_{k,4} &= \left\{\, r_{k-2} + i\cdot 4^{k-2} \;\big|\; i \in \{0, 1, 2, 3\} \,\right\}
-           = D_{k,2} \cup D_{k,3}.
+  D_{k,2} &= \{\, n_0,\, n_2,\, n_3 \,\}, \\
+  D_{k,3} &= \{\, n_1,\, n_3 \,\}, \\
+  D_{k,4} &= \{\, n_0,\, n_1,\, n_2,\, n_3 \,\}.
 \end{align*}
+Moreover, for each $n_i$ the values $\Sm(n_i + (Q-1)\cdot 4^{k-1})\bmod 8$
+are fixed for all $k \geq 4$:
+\begin{center}
+\begin{tabular}{ccrcccc}
+\toprule
+$i$ & $n_i$ & $\Sm(n_i)\bmod 8$ & $\Sm(n_i+4^{k-1})\bmod 8$ & $\Sm(n_i+2\cdot4^{k-1})\bmod 8$ & $\Sm(n_i+3\cdot4^{k-1})\bmod 8$ \\
+    &       & $(Q=1)$            & $(Q=2)$                     & $(Q=3)$                          & $(Q=4)$ \\
+\midrule
+0 & $r_{k-2}$              & 1 & 5 & 1 & 5 \\
+1 & $r_{k-1}$              & 1 & 1 & 7 & 5 \\
+2 & $r_{k-2}+2\cdot4^{k-2}$ & 7 & 3 & 7 & 3 \\
+3 & $r_{k-2}+3\cdot4^{k-2}$ & 5 & 3 & 1 & 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+A position $n_i$ belongs to $D_{k,Q}$ exactly when the $Q=1$ and $Q$ columns
+differ, which accounts for the set memberships above.
+In particular, $n_1 \notin D_{k,2}$ because
+$\Sm(n_1)\bmod 8 = \Sm(n_1+4^{k-1})\bmod 8 = 1$, despite $n_1 = r_{k-1}$
+having anomalously high $v_2(3n_1+1)$.
+As position sets $D_{k,4} = D_{k,2} \cup D_{k,3}$, but the transitions are
+independent: coset $i=3$ maps to $3$, $1$, $7$ in quarters $Q=2,3,4$
+respectively --- three distinct targets.
 \end{conjecture}
 
 This has been verified computationally for all $4 \leq k \leq 11$.
 The regular structure emerges at $k=4$; smaller values of~$k$ do not yet
 exhibit the stable pattern.
 
-The data for $D_{k,2}$ at $k = 4, \ldots, 7$ is shown in Table~\ref{tab:scale-diffs}.
+The data for $D_{k,2}$, $D_{k,3}$, and $D_{k,4}$ at $k = 4, \ldots, 7$ is shown in
+Tables~\ref{tab:scale-diffs}--\ref{tab:scale-diffs-q4}.
+Each table shows, for every exceptional position $n \in G_{k-1}$, the value
+$n$ and its target class $\Sm(n)\bmod 8$, together with the corresponding
+element $m = n + (Q-1)\cdot 4^{k-1}$ in quarter~$Q_Q^{(k)}$ and its target
+class $\Sm(m)\bmod 8$.
 
 \begin{table}[H]
 \centering
-\begin{tabular}{rrrrl}
+\begin{tabular}{rrrrrr}
 \toprule
-$k$ & $4^{k-1}$ & $r_{k-2}$ & $4^{k-2}$ & $D_{k,2}$: exceptional values and transitions \\
+$k$ & $4^{k-1}$ & $n \in G_{k-1}$ & $\Sm(n)\bmod 8$ & $m = n + 4^{k-1}$ & $\Sm(m)\bmod 8$ \\
 \midrule
-4 &     64 &   5 &   16 & $5$: $1\to5$;\quad $37$: $7\to3$;\quad $53$: $5\to3$ \\
-5 &    256 &  21 &   64 & $21$: $1\to5$;\quad $149$: $7\to3$;\quad $213$: $5\to3$ \\
-6 &   1024 &  85 &  256 & $85$: $1\to5$;\quad $597$: $7\to3$;\quad $853$: $5\to3$ \\
-7 &   4096 & 341 & 1024 & $341$: $1\to5$;\quad $2389$: $7\to3$;\quad $3413$: $5\to3$ \\
+4 &    64 &   5 & 1 &   69 & 5 \\
+4 &    64 &  37 & 7 &  101 & 3 \\
+4 &    64 &  53 & 5 &  117 & 3 \\
+\midrule
+5 &   256 &  21 & 1 &  277 & 5 \\
+5 &   256 & 149 & 7 &  405 & 3 \\
+5 &   256 & 213 & 5 &  469 & 3 \\
+\midrule
+6 &  1024 &  85 & 1 & 1109 & 5 \\
+6 &  1024 & 597 & 7 & 1621 & 3 \\
+6 &  1024 & 853 & 5 & 1877 & 3 \\
+\midrule
+7 &  4096 &  341 & 1 &  4437 & 5 \\
+7 &  4096 & 2389 & 7 &  6485 & 3 \\
+7 &  4096 & 3413 & 5 &  7509 & 3 \\
 \bottomrule
 \end{tabular}
-\caption{$D_{k,2}$ for $k=4,\ldots,7$: positions in $Q_1^{(k)}$ where the
-  source-to-target map of $Q_2^{(k)}$ differs from that of $Q_1^{(k)}$.
-  The three exceptional values are $r_{k-2} + i\cdot 4^{k-2}$ for
-  $i \in \{0,2,3\}$, where $r_{k-2} = (4^{k-2}-1)/3$.
-  The transition types are identical for all $k \geq 4$.}
+\caption{$D_{k,2}$ for $k=4,\ldots,7$: exceptional positions $n \in G_{k-1}$
+  where $\Sm(n)\bmod 8 \neq \Sm(n+4^{k-1})\bmod 8$.
+  The three exceptional positions are $r_{k-2}+i\cdot 4^{k-2}$ for
+  $i\in\{0,2,3\}$, giving transitions $1\to5$, $7\to3$, $5\to3$ respectively.
+  These transition types are identical for all $k \geq 4$.}
 \label{tab:scale-diffs}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$k$ & $4^{k-1}$ & $n \in G_{k-1}$ & $\Sm(n)\bmod 8$ & $m = n + 2\cdot 4^{k-1}$ & $\Sm(m)\bmod 8$ \\
+\midrule
+4 &    64 &  21 & 1 &  149 & 7 \\
+4 &    64 &  53 & 5 &  181 & 1 \\
+\midrule
+5 &   256 &  85 & 1 &  597 & 7 \\
+5 &   256 & 213 & 5 &  725 & 1 \\
+\midrule
+6 &  1024 &  341 & 1 &  2389 & 7 \\
+6 &  1024 &  853 & 5 &  2901 & 1 \\
+\midrule
+7 &  4096 &  1365 & 1 &  9557 & 7 \\
+7 &  4096 &  3413 & 5 & 11605 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{$D_{k,3}$ for $k=4,\ldots,7$: exceptional positions $n \in G_{k-1}$
+  where $\Sm(n)\bmod 8 \neq \Sm(n+2\cdot 4^{k-1})\bmod 8$.
+  The two exceptional values per generation are $r_{k-2} + i\cdot 4^{k-2}$
+  for $i \in \{1,3\}$; for $i=1$, $n = r_{k-1} = (4^{k-1}-1)/3$ is the
+  Paper~64 exceptional residue at scale~$k-1$.
+  The transition types ($1\to7$, $5\to1$) are identical for all $k \geq 4$.}
+\label{tab:scale-diffs-q3}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$k$ & $4^{k-1}$ & $n \in G_{k-1}$ & $\Sm(n)\bmod 8$ & $m = n + 3\cdot 4^{k-1}$ & $\Sm(m)\bmod 8$ \\
+\midrule
+4 &    64 &   5 & 1 &  197 & 5 \\
+4 &    64 &  21 & 1 &  213 & 5 \\
+4 &    64 &  37 & 7 &  229 & 3 \\
+4 &    64 &  53 & 5 &  245 & 7 \\
+\midrule
+5 &   256 &  21 & 1 &  789 & 5 \\
+5 &   256 &  85 & 1 &  853 & 5 \\
+5 &   256 & 149 & 7 &  917 & 3 \\
+5 &   256 & 213 & 5 &  981 & 7 \\
+\midrule
+6 &  1024 &   85 & 1 &  3157 & 5 \\
+6 &  1024 &  341 & 1 &  3413 & 5 \\
+6 &  1024 &  597 & 7 &  3669 & 3 \\
+6 &  1024 &  853 & 5 &  3925 & 7 \\
+\midrule
+7 &  4096 &   341 & 1 & 12629 & 5 \\
+7 &  4096 &  1365 & 1 & 13653 & 5 \\
+7 &  4096 &  2389 & 7 & 14677 & 3 \\
+7 &  4096 &  3413 & 5 & 15701 & 7 \\
+\bottomrule
+\end{tabular}
+\caption{$D_{k,4}$ for $k=4,\ldots,7$: exceptional positions $n \in G_{k-1}$
+  where $\Sm(n)\bmod 8 \neq \Sm(n+3\cdot 4^{k-1})\bmod 8$.
+  All four cosets $r_{k-2}+i\cdot 4^{k-2}$ ($i\in\{0,1,2,3\}$) appear, with
+  transitions $1\to5$, $1\to5$, $7\to3$, $5\to7$ for $i=0,1,2,3$ respectively.
+  These are identical for all $k \geq 4$.
+  As position sets $D_{k,4} = D_{k,2} \cup D_{k,3}$, but the transitions
+  differ: coset $i=3$ gives $5\to3$ in $D_{k,2}$, $5\to1$ in $D_{k,3}$,
+  and $5\to7$ here.}
+\label{tab:scale-diffs-q4}
 \end{table}
 
 %============================================================
@@ -291,23 +401,23 @@ $k$ & $4^{k-1}$ & $r_{k-2}$ & $4^{k-2}$ & $D_{k,2}$: exceptional values and tran
 \label{sec:exceptional}
 %============================================================
 
-The base of the exceptional family at generation~$k$ is
+The base of the exceptional family within $G_{k-1}$ is
 $r_{k-2} = (4^{k-2}-1)/3$.
-This is two steps back in the sequence of exceptional residues from Paper~64:
+This is the same sequence as the exceptional residues of Paper~64:
 $r_j = (4^j-1)/3$ is the unique odd residue mod~$4^j$ where
 $v_2(3n+1) > 2j$, i.e.\ where the valuation is anomalously high for a
 $5\pmod 8$ node.
 The sequence $1, 5, 21, 85, 341, \ldots$ converges $2$-adically to
 $-1/3$ (since $(4^j - 1)/3 \to -1/3$ in $\ZZ_2$).
 
-The connection is direct: the source-to-target map of an element $n \in G_k$
+The connection is direct: the source-to-target map of an element $n \in G_{k-1}$
 changes between $Q_1^{(k)}$ and $Q_2^{(k)}$ precisely when $n$ lies in a
 neighbourhood of $r_{k-2}$, in the cosets $i \in \{0, 2, 3\}$ of~$4^{k-2}$.
 At each such $n$, the value $v_2(3n+1)$ is large enough that the quarter
 shift $n \mapsto n + 4^{k-1}$ changes the valuation, altering which mod-8 class
 the target falls in.
 The coset $i=1$ gives $n = r_{k-1} = (4^{k-1}-1)/3$, which has the
-\emph{maximum} anomalous valuation in~$G_k$: empirically, $n$ maps to
+\emph{maximum} anomalous valuation in~$G_{k-1}$: empirically, $n$ maps to
 $1\pmod 8$ in every quarter, so it does not appear in $D_{k,2}$ even though
 it does appear in $D_{k,3}$ and $D_{k,4}$ (with different transitions, as
 shown in Table~\ref{tab:coset-quarters}).
@@ -317,8 +427,8 @@ shown in Table~\ref{tab:coset-quarters}).
 If Conjecture~\ref{conj:all-quarters} holds, the inter-quarter difference
 sets $D_{k,Q}$ are non-empty for $Q \in \{2,3,4\}$ and all $k \geq 4$.
 The source-to-target maps of the $5\pmod 8$ class therefore never stabilise:
-for no generation~$k_0$ do all four quarters of generation~$k_0 + 1$ carry
-identical maps.
+for no generation~$k_0 \geq 4$ do all four quarters of generation~$k_0$
+carry identical maps.
 \end{proposition}
 
 \begin{proof}
@@ -341,19 +451,20 @@ All other rows are rigid arithmetic identities.
 Conjecture~\ref{conj:all-quarters} adds a finer-grained picture: even within
 the non-rigid class $5\pmod 8$, the variation between quarters is not random
 but \emph{regular}.
-At every generation~$k$, exactly three of the four cosets of~$4^{k-2}$ carry
-maps that differ between $Q_1^{(k)}$ and $Q_2^{(k)}$; the same two cosets
+At every generation~$k$, exactly three of the four cosets of~$4^{k-2}$ in $G_{k-1}$
+carry maps that differ between $Q_1^{(k)}$ and $Q_2^{(k)}$; the same two cosets
 differ between $Q_1^{(k)}$ and $Q_3^{(k)}$; and all four cosets differ between
 $Q_1^{(k)}$ and $Q_4^{(k)}$.
 The transition type at each coset is fixed across all generations.
-The Paper~64 exceptional residue $r_k$ (coset $i=1$) is absent from $D_{k,2}$
-but present in $D_{k,3}$ and $D_{k,4}$ with its own fixed transitions.
+The Paper~64 exceptional residue $r_{k-1}$ (coset $i=1$, value $n = r_{k-1}$)
+is absent from $D_{k,2}$ but present in $D_{k,3}$ and $D_{k,4}$ with its own
+fixed transitions.
 
 Paper~67~\cite{paper67} establishes the Steiner sentence length distribution
 $P(\text{length} = k) = 3^{k-1}/4^k$ using the aggregate $1/4$ transition
 probability from $5\pmod 8$.
 This aggregate is exact in the limit because the $|D_{k,2}| = 3$ exceptional
-positions per generation of size $4^{k-1}$ have natural density $3/4^{k-1} \to 0$.
+positions within $G_{k-1}$ of size $4^{k-1}$ have natural density $3/4^{k-1} \to 0$.
 The distributional result holds despite the pointwise variation; the present
 conjecture explains precisely why a distributional argument is necessary: the
 source-to-target maps genuinely vary between quarters at every generation.
@@ -378,7 +489,7 @@ At each such neighbourhood, a single application of the Syracuse map consumes
 arbitrarily many bits of $2$-adic precision, and the non-local shift in
 residue class this induces defeats any finite-generation bound.
 
-This does not prevent distributional results: the density $3/4^k \to 0$
+This does not prevent distributional results: the density $3/4^{k-1} \to 0$ per generation
 explains why aggregate statements (such as the $3^{k-1}/4^k$ distribution
 of Paper~67 and Tao's almost-all convergence result) hold.
 But a hypothetical counterexample to Collatz convergence --- a divergent orbit
@@ -403,9 +514,9 @@ a structural feature that analytic techniques might exploit.
 
 The main open problem is to prove Conjecture~\ref{conj:all-quarters}.
 The core challenge is to show that for each coset $i \in \{0,1,2,3\}$, the
-value $n = r_{k-2} + i\cdot 4^{k-2}$ appears in exactly the quarters~$Q$
-indicated in Table~\ref{tab:coset-quarters}, with the stated transitions, for
-all $k \geq 4$.
+value $n = r_{k-2} + i\cdot 4^{k-2}$ (which lies in $G_{k-1}$) appears in
+exactly the quarters~$Q$ indicated in Table~\ref{tab:coset-quarters}, with
+the stated transitions, for all $k \geq 4$.
 This breaks into three parts:
 
 \begin{enumerate}
@@ -435,13 +546,13 @@ The rigid-class results of Paper~64 have been machine-verified in Lean~4/Mathlib
 Conjecture~\ref{conj:all-quarters} and Proposition~\ref{prop:permanent} are
 natural candidates for the same treatment: the conjecture is a precise
 arithmetic statement about $v_2$ valuations, with no measure theory or
-asymptotic arguments involved, and the computational evidence up to $k = 10$
+asymptotic arguments involved, and the computational evidence up to $k = 11$
 provides concrete test cases for a Lean proof strategy.
 Formalisation would also sharpen the boundary between what is proved and what
 remains open in the rigidity analysis of the Syracuse map.
 
 %============================================================
-\section*{Errata (v0.1 $\to$ v0.4)}
+\section*{Errata (v0.1 $\to$ v0.6)}
 \addcontentsline{toc}{section}{Errata}
 \label{sec:errata}
 %============================================================
@@ -452,19 +563,20 @@ $\Sm(8(n+4^k)+5)$, treating $n$ as an index into the $5\pmod 8$ class rather
 than directly as an element of it.
 
 Version~0.2 reparameterised to work directly with elements $n \equiv 5\pmod 8$,
-comparing $\Sm(n)$ with $\Sm(n + 4^k)$.
-Under this corrected parameterisation the exceptional count for $k \geq 3$ is
-\textbf{three}, not four: the coset $i=1$ gives $n = (4^k-1)/3$, the Paper~64
-exceptional residue, whose target class is stable across the quarter boundary.
+comparing $\Sm(n)$ with $\Sm(n + 4^{k-1})$ across a quarter boundary.
+Under this corrected parameterisation the exceptional count for $k \geq 4$ is
+\textbf{three}, not four: the coset $i=1$ gives $n = r_{k-1} = (4^{k-1}-1)/3$,
+the Paper~64 exceptional residue, whose target class is stable across the
+$Q_1$--$Q_2$ boundary.
 The exceptional base in v0.1 was stated as $2(4^{k-1}-1)/3$; the correct base
-is $(4^{k-1}-1)/3$, converging $2$-adically to $-1/3$, not $-2/3$.
+is $(4^{k-2}-1)/3$, converging $2$-adically to $-1/3$, not $-2/3$.
 
 \textbf{Generation/quarter framing (substantive, v0.2$\to$v0.3).}
 Version~0.2 described $D_k$ informally as comparing ``consecutive windows''.
 Version~0.3 makes the structure explicit: generation~$k$ is the first $4^k$
-elements of the $5\pmod 8$ class; generation~$k+1$ has four quarters of
-size~$4^k$; and $D_{k,Q}$ measures where the source-to-target maps of quarter~$Q$
-differ from those of $Q_1^{(k)} = G_k$.
+elements of the $5\pmod 8$ class; generation~$k$ has four quarters of
+size~$4^{k-1}$; and $D_{k,Q}$ measures where the source-to-target maps of
+quarter~$Q$ differ from those of $Q_1^{(k)} = G_{k-1}$.
 The rigid classes $1, 3, 7\pmod 8$ have empty $D_{k,Q}$ at every generation
 and for every~$Q$, by the mod-16 rigidity of Paper~64; the $5\pmod 8$ class
 is the unique exception, with non-empty $D_{k,Q}$ for $Q \in \{2,3,4\}$.
@@ -483,17 +595,24 @@ that single step. The remark was corrected to describe the non-local shift in
 residue class that defeats finite-resolution bounds on \emph{subsequent}
 behaviour.
 
-\textbf{Quarter subscript and corrected $k$-index (substantive, v0.3$\to$v0.4).}
+\textbf{Quarter subscript and corrected $k$-index (substantive, v0.3$\to$v0.5).}
 Version~0.3 wrote the inter-quarter difference set as $D_k$ comparing
-$Q_1^{(k)}$ against the ``second half''. Version~0.4 adds a quarter subscript
-$D_{k,Q}$ and treats all three non-trivial quarters $Q \in \{2,3,4\}$ equally.
-Crucially, the definition shift was corrected from $(Q-1)\cdot 4^k$ to
-$(Q-1)\cdot 4^{k-1}$: since $Q_j^{(k)}$ has size~$4^k$, elements of $Q_j^{(k)}$
-are offset from $Q_1^{(k)}$ by $(j-1)\cdot 4^{k-1}$, not $(j-1)\cdot 4^k$.
-This correction cascades throughout: the exceptional positions at generation~$k$
-are $r_{k-2} + i\cdot 4^{k-2}$ (not $r_{k-1} + i\cdot 4^{k-1}$), where
-$r_{k-2} = (4^{k-2}-1)/3$; the conjecture onset moves from $k \geq 3$ to
-$k \geq 4$; and the verification range extends to $4 \leq k \leq 11$.
+$Q_1^{(k)}$ against the ``second half''. Version~0.4 added a quarter subscript
+$D_{k,Q}$ but used an inconsistent $k$-index throughout.
+Version~0.5 establishes the definitive convention: generation~$k$ has four
+quarters each of size~$4^{k-1}$, with $Q_1^{(k)} = G_{k-1}$.
+$D_{k,Q}$ is defined over $G_{k-1}$ with shift $(Q-1)\cdot 4^{k-1}$.
+The exceptional positions within $G_{k-1}$ are $r_{k-2} + i\cdot 4^{k-2}$
+for $i \in \{0,1,2,3\}$, where $r_{k-2} = (4^{k-2}-1)/3$.
+The conjecture holds for $k \geq 4$, verified for $4 \leq k \leq 11$.
+
+\textbf{Table range and Errata consistency (minor, v0.5$\to$v0.6).}
+Version~0.5 introduced the final $k$-index convention but left the prose
+introducing Tables~2--4 reading ``$k = 3, \ldots, 6$''; the tables themselves
+already showed $k = 4, \ldots, 7$.
+Version~0.6 corrects this to ``$k = 4, \ldots, 7$'' and updates the Errata
+entries for v0.1$\to$v0.2 and v0.2$\to$v0.3 to use the definitive
+parameterisation throughout.
 
 %============================================================
 \begin{thebibliography}{9}
