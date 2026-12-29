@@ -73,7 +73,7 @@
 \title{Permanent Non-Rigidity of the $5\pmod 8$ Syracuse Class\\
        Across All Scales}
 \author{Jon Seymour}
-\date{\today\ (v0.1)}
+\date{\today\ (v0.2)}
 %------------------------------------------------------------
 
 \begin{document}
@@ -91,28 +91,29 @@ The class $5\pmod 8$ is non-rigid: $v_2(3n+1)$ varies with~$n$, so the target
 class mod~$8$ is not constant.
 
 We ask whether this non-rigidity stabilises across scales: does there exist
-$k_0$ such that for all $k \geq k_0$, the target class mod~$8$ of $n\equiv
-5\pmod 8$ is the same for $n$ and $n + 4^k$ (i.e.\ the target is determined
-by $n \bmod 4^k$ alone)?
+$k_0$ such that for all $k \geq k_0$, the target class mod~$8$ is the same
+for $n$ and $n + 4^k$ for every $n \equiv 5\pmod 8$?
 Empirical evidence strongly suggests the answer is no.
-For every $k \geq 1$ tested (up to $k = 10$), there are exactly four residues
-$n\pmod{4^k}$ in $[0, 4^k)$ where the target class mod~$8$ of $8n+5$ differs
-from that of $8(n+4^k)+5$.
-These four exceptional residues appear to be
+Comparing consecutive windows of $4^k$ values in the $5\pmod 8$ class,
+for every $k \geq 3$ tested (up to $k = 10$) there are exactly three values
+$n \equiv 5\pmod 8$ in $[5, 8\cdot 4^k + 5)$ where the target class
+mod~$8$ of $n$ differs from that of $n + 8\cdot 4^k$.
+These three exceptional values appear to be
 \[
-  n \;\equiv\; \frac{2(4^{k-1}-1)}{3} + i \cdot 4^{k-1} \pmod{4^k},
-  \quad i = 0, 1, 2, 3,
+  n \;\in\; \left\{\, \frac{4^{k-1}-1}{3},\;
+                      \frac{4^{k-1}-1}{3} + 2\cdot 4^{k-1},\;
+                      \frac{4^{k-1}-1}{3} + 3\cdot 4^{k-1} \,\right\},
 \]
-and the transitions that change are always the same four:
-$1 \to 7$, $5 \to 1$, $1 \to 5$, $3 \to 7$ (target mod~$8$ at scale~$k$
-versus scale~$k+1$).
-The base of the exceptional family, $r_k = 2(4^{k-1}-1)/3$, is the
-exceptional residue sequence of~\cite{paper64}, which converges $2$-adically
-to $-2/3$.
-If this pattern holds for all~$k$, the non-rigidity of $5\pmod 8$ is not an
-artefact of insufficient resolution: it is a permanent structural feature at
-every scale, driven by the same sequence of anomalously high $v_2$ values that
-underlies the rigidity analysis of~\cite{paper64}.
+and the three transitions are always $\{1\to 5,\; 7\to 3,\; 5\to 3\}$.
+The missing coset ($i=1$, giving $n = (4^k-1)/3$) is precisely the
+exceptional residue of Paper~64~\cite{paper64}, which is stable across the
+shift.
+The base of the exceptional family, $(4^{k-1}-1)/3$, is the exceptional
+residue sequence of~\cite{paper64}, converging $2$-adically to $-1/3$.
+If this pattern holds for all~$k \geq 3$, the non-rigidity of $5\pmod 8$ is
+not an artefact of insufficient resolution: it is a permanent structural
+feature at every scale, driven by the same sequence of anomalously high
+$v_2$ values that underlies the rigidity analysis of~\cite{paper64}.
 \end{abstract}
 
 \tableofcontents
@@ -129,10 +130,15 @@ We work with odd positive integers and the Syracuse map
 where $v_2(m)$ denotes the $2$-adic valuation of~$m$.
 
 The \emph{target class} of an odd $n$ is $\Sm(n) \bmod 8$.
-Throughout this paper we study the class $5\pmod 8$ via the parameterisation
-$n = 8m+5$ for $m \geq 0$; the integer $m$ indexes the odd values in this
-class, and comparisons at ``scale~$k$'' compare $\Sm(8m+5)$ with
-$\Sm(8(m+4^k)+5)$, a step of $8\cdot 4^k$ in the odd argument.
+Throughout this paper we study the class $5\pmod 8$ directly in terms of
+its elements $n \equiv 5\pmod 8$.
+Comparisons at ``scale~$k$'' partition these elements into consecutive
+windows of size $4^k$: the first window is $\{5, 13, 21, \ldots\}$ (the
+first $4^k$ elements of the class), the second is the next $4^k$ elements,
+and so on.
+A value $n \equiv 5\pmod 8$ in the first window is \emph{exceptional at
+scale~$k$} if $\Sm(n)\bmod 8 \neq \Sm(n + 8\cdot 4^k)\bmod 8$, i.e.\ if
+the target class changes when $n$ is shifted forward by one full window.
 Paper~64~\cite{paper64} establishes that for $n \equiv 1, 3, 7 \pmod 8$,
 the value $v_2(3n+1)$ is a pointwise constant determined by $n\bmod 8$ alone:
 $v_2(3n+1) = 2$ for $n\equiv 1$, $v_2(3n+1) = 1$ for $n\equiv 3$, and
@@ -165,10 +171,9 @@ from $5\pmod 8$ to each target class is $1/4$ each (for targets $1,3,5,7$),
 giving an exact expected valuation of~$4$; but this is a distributional
 statement, not a pointwise one.
 
-The natural question is: does the target class stabilise at sufficiently fine
-resolution?
-That is, does there exist $k_0$ such that $\Sm(8n+5)\bmod 8 = \Sm(8(n+4^k)+5)\bmod 8$
-for all $n$ and all $k \geq k_0$?
+The natural question is: does the target class stabilise across scales?
+That is, does there exist $k_0$ such that for all $k \geq k_0$, the number
+of exceptional values at scale~$k$ is zero?
 
 %============================================================
 \section{The Scale-Difference Function}
@@ -178,50 +183,57 @@ for all $n$ and all $k \geq k_0$?
 \begin{definition}
 For $k \geq 1$, define the \emph{scale-difference set} at level~$k$ to be
 \[
-  D_k \;=\; \bigl\{\, n \in [0, 4^k) \;\bigm|\;
-    \Sm(8n+5)\bmod 8 \;\neq\; \Sm(8(n+4^k)+5)\bmod 8 \,\bigr\}.
+  D_k \;=\; \bigl\{\, n \equiv 5\pmod 8 \;\bigm|\; n \in [5,\, 8\cdot 4^k + 5),\;
+    \Sm(n)\bmod 8 \;\neq\; \Sm(n + 8\cdot 4^k)\bmod 8 \,\bigr\}.
 \]
 \end{definition}
 
-Equivalently, $D_k$ is the set of $n\bmod 4^k$ where the target class mod~$8$
-changes when $n$ is incremented by $4^k$ (i.e.\ one binary digit is appended
-to the $4$-adic expansion).
+Equivalently, $D_k$ is the set of values in the first window of $4^k$ elements
+of the $5\pmod 8$ class whose target class mod~$8$ changes when shifted forward
+by one full window.
 
 \begin{conjecture}
-\label{conj:four-forever}
-For every $k \geq 1$, $|D_k| = 4$.
+\label{conj:three-forever}
+For every $k \geq 3$, $|D_k| = 3$.
 The elements of~$D_k$ are
 \[
-  D_k \;=\; \left\{\, \frac{2(4^{k-1}-1)}{3} + i\cdot 4^{k-1}
-             \;\Biggm|\; i = 0, 1, 2, 3 \,\right\},
+  D_k \;=\; \left\{\, \frac{4^{k-1}-1}{3} + i\cdot 4^{k-1}
+             \;\Biggm|\; i = 0, 2, 3 \,\right\},
 \]
-and the four transitions (target mod~$8$ at scale~$k$ versus scale~$k+1$)
-are always $\{1\to 7,\; 5\to 1,\; 1\to 5,\; 3\to 7\}$.
+and the three transitions (target mod~$8$ before versus after the shift)
+are always $\{1\to 5,\; 7\to 3,\; 5\to 3\}$.
+The coset $i=1$, giving $n = (4^k-1)/3$, is absent: this is precisely the
+exceptional residue of Paper~64~\cite{paper64}, whose target class is
+stable across the shift.
 \end{conjecture}
 
-This has been verified computationally for all $k \leq 10$.
+This has been verified computationally for all $3 \leq k \leq 10$.
+At $k=1$ and $k=2$ the formula candidates are not congruent to $5\pmod 8$,
+so $|D_1| = 1$ and $|D_2| = 1$ with different exceptional values; the stable
+pattern emerges at $k=3$.
 
 The data for $k = 1, \ldots, 6$ is shown in Table~\ref{tab:scale-diffs}.
 
 \begin{table}[H]
 \centering
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrl}
 \toprule
-$k$ & $4^k$ & Base $r_{k-1}$ & Step $4^{k-1}$ & Transitions \\
+$k$ & $4^k$ & Base $r_{k-1}$ & Step $4^{k-1}$ & Exceptional values and transitions \\
 \midrule
-1 &      4 &   0 &   1 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
-2 &     16 &   2 &   4 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
-3 &     64 &  10 &  16 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
-4 &    256 &  42 &  64 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
-5 &  1024  & 170 & 256 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
-6 &  4096  & 682 & 1024 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+1 &      4 &  -- &  -- & $n=5$: $1\to7$ \\
+2 &     16 &  -- &  -- & $n=13$: $5\to3$ \\
+3 &     64 &   5 &  16 & $5$: $1\to5$;\quad $37$: $7\to3$;\quad $53$: $5\to3$ \\
+4 &    256 &  21 &  64 & $21$: $1\to5$;\quad $149$: $7\to3$;\quad $213$: $5\to3$ \\
+5 &   1024 &  85 & 256 & $85$: $1\to5$;\quad $597$: $7\to3$;\quad $853$: $5\to3$ \\
+6 &   4096 & 341 & 1024 & $341$: $1\to5$;\quad $2389$: $7\to3$;\quad $3413$: $5\to3$ \\
 \bottomrule
 \end{tabular}
 \caption{Scale-difference sets $D_k$ for $k=1,\ldots,6$.
-  At each scale, the four exceptional residues are $r_{k-1} + i\cdot 4^{k-1}$
-  for $i=0,1,2,3$, where $r_{k-1} = 2(4^{k-1}-1)/3$ is the exceptional
-  residue of~\cite{paper64}.
-  The transition types are identical at every scale.}
+  For $k \geq 3$, the three exceptional values are $r_{k-1} + i\cdot 4^{k-1}$
+  for $i \in \{0,2,3\}$, where $r_{k-1} = (4^{k-1}-1)/3$.
+  The missing coset ($i=1$, giving the Paper~64 exceptional residue $(4^k-1)/3$)
+  is stable across the shift.
+  The transition types are identical for all $k \geq 3$.}
 \label{tab:scale-diffs}
 \end{table}
 
@@ -231,35 +243,40 @@ $k$ & $4^k$ & Base $r_{k-1}$ & Step $4^{k-1}$ & Transitions \\
 %============================================================
 
 The base of the exceptional family at scale~$k$ is
-$r_{k-1} = 2(4^{k-1}-1)/3$.
-This is the same sequence as the exceptional residue $r_k$ of Paper~64,
-which is the unique residue class mod~$2^{2k}$ where $v_2(3n+1) > 2k$,
-i.e.\ where the valuation is anomalously high for a $5\pmod 8$ node.
-The sequence $0, 2, 10, 42, 170, 682, \ldots$ converges $2$-adically to
-$-2/3$ (since $2(4^k - 1)/3 \to -2/3$ in $\ZZ_2$).
+$r_{k-1} = (4^{k-1}-1)/3$.
+This is the same sequence as the exceptional residue $r_k$ of Paper~64:
+$r_k = (4^k-1)/3$ is the unique odd residue mod~$4^k$ where
+$v_2(3n+1) > 2k$, i.e.\ where the valuation is anomalously high for a
+$5\pmod 8$ node.
+The sequence $1, 5, 21, 85, 341, \ldots$ converges $2$-adically to
+$-1/3$ (since $(4^k - 1)/3 \to -1/3$ in $\ZZ_2$).
 
-The connection is direct: the target class of $8n+5$ changes between scale~$k$
-and scale~$k+1$ precisely when $n$ lies in a neighbourhood of the exceptional
-residue $r_{k-1}$, spread across the four cosets of $4^{k-1}$ in $\ZZ/4^k\ZZ$.
-At each such $n$, the value $v_2(3(8n+5)+1)$ is large enough that adding
-$8\cdot 4^k$ to the argument shifts the valuation, changing which mod-8 class
+The connection is direct: the target class of $n \equiv 5\pmod 8$ changes
+when shifted by $8\cdot 4^k$ precisely when $n$ lies in a neighbourhood of
+$r_{k-1}$, in the cosets $i \in \{0, 2, 3\}$ of $4^{k-1}$.
+At each such $n$, the value $v_2(3n+1)$ is large enough that the shift
+$n \mapsto n + 8\cdot 4^k$ changes the valuation, altering which mod-8 class
 the target falls in.
+The coset $i=1$ gives $n = r_k = (4^k-1)/3$, which has \emph{maximum}
+anomalous valuation: both $n$ and $n + 8\cdot 4^k$ land in the same target
+class (empirically always $1\pmod 8$), so the target is stable across the
+shift despite the high valuation.
 
 \begin{proposition}
 \label{prop:permanent}
-If Conjecture~\ref{conj:four-forever} holds, then for no $k_0$ does the
-target class $\Sm(8n+5)\bmod 8$ become independent of $n\bmod 4^k$ for all
-$k \geq k_0$.
-That is, $|D_k| > 0$ for all $k \geq 1$, and the non-rigidity of $5\pmod 8$
+If Conjecture~\ref{conj:three-forever} holds, then for no $k_0$ do all
+values $n \equiv 5\pmod 8$ have the same target class as $n + 8\cdot 4^k$
+for every $k \geq k_0$.
+That is, $|D_k| > 0$ for all $k \geq 3$, and the non-rigidity of $5\pmod 8$
 persists at every scale.
 \end{proposition}
 
 \begin{proof}
-Conjecture~\ref{conj:four-forever} asserts $|D_k| = 4$ for all $k \geq 1$,
+Conjecture~\ref{conj:three-forever} asserts $|D_k| = 3$ for all $k \geq 3$,
 which immediately gives $|D_k| > 0$.
-Unconditionally, computational verification for $k \leq 10$ confirms that
-the four residues $r_{k-1} + i\cdot 4^{k-1}$ ($i=0,1,2,3$) are present in
-$D_k$ at each tested scale, giving $|D_k| \geq 4 > 0$ for $k \leq 10$.
+Unconditionally, computational verification for $3 \leq k \leq 10$ confirms
+that the three values $r_{k-1} + i\cdot 4^{k-1}$ ($i \in \{0,2,3\}$) are
+present in $D_k$ at each tested scale, giving $|D_k| \geq 3 > 0$.
 \end{proof}
 
 %============================================================
@@ -274,23 +291,24 @@ directly rather than via the $8n+5$ parameterisation used here).
 All other rows are rigid arithmetic identities.
 
 The present conjecture refines this: even within the non-rigid class
-$5\pmod 8$, the non-rigidity does not localise to a single residue at
+$5\pmod 8$, the non-rigidity does not localise to a single value at
 sufficiently fine scale.
-Instead it spreads: at scale~$k$ there are four exceptional points, not one,
-because the single exceptional residue mod~$4^k$ generates four distinct
-residues mod~$4^{k+1}$ that all exhibit non-rigid behaviour.
-If Conjecture~\ref{conj:four-forever} holds, the non-rigidity is self-similar
+Instead it spreads: at scale~$k$ there are three exceptional points, because
+the exceptional residue $r_{k-1}$ generates three of the four cosets of
+$4^{k-1}$ in~$\ZZ/4^k\ZZ$ that exhibit non-rigid behaviour (the fourth,
+$r_k$ itself, is stable).
+If Conjecture~\ref{conj:three-forever} holds, the non-rigidity is self-similar
 and permanent.
 
 Paper~67~\cite{paper67} establishes the Steiner sentence length distribution
 $P(\text{length} = k) = 3^{k-1}/4^k$ using the aggregate $1/4$ transition
 probability from $5\pmod 8$.
-This aggregate is exact in the limit because the four exceptional points per
-scale are measure zero in the natural density: $4/4^k \to 0$ as $k\to\infty$.
+This aggregate is exact in the limit because the three exceptional points per
+scale are measure zero in the natural density: $3/4^k \to 0$ as $k\to\infty$.
 The distributional result therefore holds despite the pointwise non-rigidity.
-The present observation explains precisely \emph{why} $5\pmod 8$ requires
+The present conjecture explains precisely \emph{why} $5\pmod 8$ requires
 a distributional rather than pointwise argument: there is no scale at which
-the target class becomes a pointwise function of the residue.
+the target class becomes a pointwise function of the value.
 
 \begin{remark}[Implications for finite-resolution proof strategies]
 \label{rem:finite-resolution}
@@ -298,11 +316,11 @@ If $|D_k| = 0$ for some $k_0$ and all $k \geq k_0$, the Syracuse map would
 act as a finite-state machine on $\ZZ/4^{k_0}\ZZ$: trajectories could be
 analysed by finite transition graphs, and convergence arguments could in
 principle be closed by finite case analysis.
-If Conjecture~\ref{conj:four-forever} holds, the permanence of $|D_k| = 4 > 0$
+If Conjecture~\ref{conj:three-forever} holds, the permanence of $|D_k| = 3 > 0$
 rules this out for the class $5\pmod 8$:
-no finite modular truncation would capture the full dynamics, since there is
-always a residue mod~$4^k$ at which the transition behaviour changes at the
-next scale.
+no finite window of values captures the full dynamics, since there is always
+a value $n \equiv 5\pmod 8$ within any window of $4^k$ elements whose
+transition behaviour changes at the next scale.
 
 The underlying reason is that the exceptional residues $r_k \to -2/3$ in
 $\ZZ_2$ are approaching the $2$-adic fixed point of the map $n\mapsto -1/3$
@@ -312,8 +330,8 @@ At each such neighbourhood, a single application of the Syracuse map consumes
 arbitrarily many bits of $2$-adic precision, scrambling the low-order residue
 class in a way that cannot be captured at any fixed finite resolution.
 
-This does not prevent distributional results: the four exceptional points per
-scale have natural density $4/4^k \to 0$, which is why aggregate statements
+This does not prevent distributional results: the three exceptional points per
+scale have natural density $3/4^k \to 0$, which is why aggregate statements
 (such as the $3^{k-1}/4^k$ distribution of Paper~67 and Tao's almost-all
 convergence result) hold.
 But a hypothetical counterexample to Collatz convergence --- a divergent orbit
@@ -324,21 +342,24 @@ exceptional $2$-adic neighbourhood of $-2/3$: at such visits $v_2(3n+1)$ is
 anomalously large, consuming many bits of $2$-adic precision in a single step,
 and the non-local shift in residue class this induces can defeat any
 finite-resolution bound on subsequent behaviour.
-The permanent $|D_k| = 4$ is therefore a precise, local signature of why
-finite-resolution congruence arguments alone cannot close the Collatz problem.
+The permanent $|D_k| = 3$ is therefore a precise, local signature of why
+finite-resolution arguments alone cannot close the Collatz problem for the
+$5\pmod 8$ class.
 
 There is, however, a constructive counterpoint.
-The non-rigidity is not generic pseudorandomness: the exceptional residues are
+The non-rigidity is not generic pseudorandomness: the exceptional values are
 given by the explicit closed-form formula $r_{k-1} + i\cdot 4^{k-1}$
-($i=0,1,2,3$), their locations at every scale are known in advance, and the
-four transition types they produce are always the same.
+($i \in \{0,2,3\}$), their locations at every scale are known in advance,
+and the three transition types they produce are always the same.
+The fourth coset ($i=1$), the Paper~64 exceptional residue $r_k = (4^k-1)/3$,
+is explicitly stable.
 The obstruction is \emph{fully characterised} at every resolution.
 This is a structural feature that analytic techniques might exploit: rather
 than treating the $5\pmod 8$ class as uniformly non-rigid, a proof strategy
-could isolate the four exceptional residues at each scale, handle them
-separately, and apply rigid-row arguments everywhere else.
+could isolate the three exceptional values at each scale, handle them
+separately, and apply rigid arguments everywhere else.
 Whether the self-similar structure of the exceptional family --- converging
-$2$-adically to $-2/3$ --- is itself amenable to a $2$-adic analytic argument
+$2$-adically to $-1/3$ --- is itself amenable to a $2$-adic analytic argument
 is a natural question.
 \end{remark}
 
@@ -347,35 +368,86 @@ is a natural question.
 \label{sec:future}
 %============================================================
 
-The main open problem is to prove Conjecture~\ref{conj:four-forever}.
-This breaks into two parts:
+The main open problem is to prove Conjecture~\ref{conj:three-forever}.
+This breaks into three parts:
 
 \begin{enumerate}
-  \item \textbf{Lower bound (formula correctness):} Prove that the four
-    residues $r_{k-1} + i\cdot 4^{k-1}$ ($i=0,1,2,3$) always lie in~$D_k$.
-    This requires showing that at these specific residues, $v_2(3(8n+5)+1)$
-    is large enough that adding $8\cdot 4^k$ to the argument shifts which
-    mod-8 class the target falls in.
-    The 2-adic structure of the exceptional residue sequence $r_k \to -2/3$
+  \item \textbf{Instability of cosets $i \in \{0,2,3\}$:} Prove that the
+    three values $r_{k-1} + i\cdot 4^{k-1}$ for $i \in \{0,2,3\}$ always
+    lie in~$D_k$, i.e.\ that the target class changes under the shift
+    $n \mapsto n + 8\cdot 4^k$.
+    This requires showing that $v_2(3n+1)$ is large enough at these values
+    that the shift alters which mod-8 class the target falls in.
+    The 2-adic structure of the exceptional residue sequence $r_k \to -1/3$
     (established in~\cite{paper64}) is the natural starting point.
 
-  \item \textbf{Upper bound (completeness):} Prove that no residues outside
-    the identified four lie in~$D_k$.
-    This requires showing that for all $n \notin \{r_{k-1} + i\cdot 4^{k-1}\}$,
-    the valuation $v_2(3(8n+5)+1)$ is stable enough under the shift $n \mapsto
-    n + 4^k$ that the target class mod~$8$ is unchanged.
+  \item \textbf{Stability of coset $i=1$:} Prove that $r_k = (4^k-1)/3$
+    is \emph{not} in~$D_k$, i.e.\ that $\Sm(r_k)\bmod 8 = \Sm(r_k + 8\cdot
+    4^k)\bmod 8$.
+    Computationally this target class is always $1\pmod 8$; the proof should
+    explain why the anomalously high $v_2(3r_k + 1)$ does not change between
+    the two sides of the shift.
+
+  \item \textbf{Upper bound (completeness):} Prove that no values outside the
+    identified three lie in~$D_k$, i.e.\ that for all other $n \equiv
+    5\pmod 8$ in the first window, the target class is stable under the shift.
 
 \end{enumerate}
 
 A second direction is \textbf{formalisation}.
 The rigid-class results of Paper~64 have been machine-verified in Lean~4/Mathlib.
-Conjecture~\ref{conj:four-forever} and Proposition~\ref{prop:permanent} are
+Conjecture~\ref{conj:three-forever} and Proposition~\ref{prop:permanent} are
 natural candidates for the same treatment: the conjecture is a precise
-arithmetic statement about $v_2$ valuations and residue classes, with no
-measure theory or asymptotic arguments involved, and the computational evidence
-up to $k = 10$ provides concrete test cases for a Lean proof strategy.
+arithmetic statement about $v_2$ valuations, with no measure theory or
+asymptotic arguments involved, and the computational evidence up to $k = 10$
+provides concrete test cases for a Lean proof strategy.
 Formalisation would also sharpen the boundary between what is proved and what
 remains open in the rigidity analysis of the Syracuse map.
+
+%============================================================
+\section*{Errata (v0.1 $\to$ v0.2)}
+\addcontentsline{toc}{section}{Errata}
+\label{sec:errata}
+%============================================================
+
+\textbf{Reparameterisation and corrected count (substantive).}
+Version~0.1 used an index parameterisation: it compared $\Sm(8n+5)$ with
+$\Sm(8(n+4^k)+5)$, treating $n$ as an index rather than directly as an element
+of the $5\pmod 8$ class.
+This made the window shift a step of $8\cdot 4^k$ in the \emph{index}, not in
+the actual value.
+
+Version~0.2 reparameterises to work directly with elements $n \equiv 5\pmod 8$,
+comparing $\Sm(n)$ with $\Sm(n + 8\cdot 4^k)$.
+This is the natural formulation: both $n$ and $n + 8\cdot 4^k$ are elements of
+the $5\pmod 8$ class separated by exactly $4^k$ elements.
+
+Under this corrected parameterisation, the exceptional count for $k \geq 3$
+is \textbf{three}, not four.
+The original four cosets of $4^{k-1}$ in~$\ZZ/4^k\ZZ$ reduce to three,
+because the coset $i=1$ gives $n = (4^k-1)/3$ --- the Paper~64 exceptional
+residue --- whose target class is \emph{stable} under the window shift.
+Both $n$ and $n + 8\cdot 4^k$ map to $1\pmod 8$, so this coset does not
+appear in~$D_k$.
+The three remaining cosets ($i \in \{0, 2, 3\}$) are genuinely exceptional.
+
+The exceptional base in v0.1 was stated as $2(4^{k-1}-1)/3$; the correct
+base is $(4^{k-1}-1)/3$, and the exceptional family converges to $-1/3$
+in~$\ZZ_2$, not $-2/3$.
+
+\textbf{Correction to 1 mod 8 target class (minor).}
+Version~0.1 incorrectly claimed that the target class mod~$8$ for
+$n \equiv 1\pmod 8$ requires mod~$32$ for full determination, with targets
+in $\{1,3,5,7\}\pmod 8$.
+In fact, since $v_2(3n+1) = 2$ for every $n \equiv 1\pmod 8$, the target is
+always in $\{1,5\}\pmod 8$ and is fully determined at mod~$16$.
+
+\textbf{Remark 4.1 phrasing (minor).}
+Version~0.1 wrote that large halvings occur ``without ever being forced to
+descend''. This was misleading: a large $v_2(3n+1)$ accelerates descent in
+that single step. The remark was corrected to describe the non-local shift in
+residue class that defeats finite-resolution bounds on \emph{subsequent}
+behaviour.
 
 %============================================================
 \begin{thebibliography}{9}
