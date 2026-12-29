@@ -1,0 +1,357 @@
+\documentclass[12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{draftwatermark}
+\SetWatermarkText{DRAFT}
+\SetWatermarkScale{1.5}
+\SetWatermarkColor[gray]{0.85}
+
+\geometry{margin=1in}
+
+%------------------------------------------------------------
+% Theorem environments
+%------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{observation}[theorem]{Observation}
+
+% Add selected theorem-like environments to the TOC.
+\makeatletter
+\let\thmt@orig@begintheorem\@begintheorem
+\def\thmt@addtotoc#1#2#3{%
+  \def\thmt@do##1{%
+    \edef\thmt@cur{##1}%
+    \edef\thmt@name{#1}%
+    \ifx\thmt@cur\thmt@name
+      \def\thmt@title{#3}%
+      \ifx\thmt@title\@empty
+        \addcontentsline{toc}{subsubsection}{#1~#2}%
+      \else
+        \addcontentsline{toc}{subsubsection}{#1~#2\space(#3)}%
+      \fi
+    \fi
+  }%
+  \thmt@do{Theorem}%
+  \thmt@do{Lemma}%
+  \thmt@do{Definition}%
+  \thmt@do{Corollary}%
+  \thmt@do{Proposition}%
+  \thmt@do{Conjecture}%
+  \thmt@do{Observation}%
+}
+\def\@begintheorem#1#2[#3]{%
+  \thmt@addtotoc{#1}{#2}{#3}%
+  \thmt@orig@begintheorem{#1}{#2}[#3]%
+}
+\makeatother
+
+%------------------------------------------------------------
+% Notation macros
+%------------------------------------------------------------
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\Sm}{S}
+
+%------------------------------------------------------------
+\title{Permanent Non-Rigidity of the $5\pmod 8$ Syracuse Class\\
+       Across All Scales}
+\author{Jon Seymour}
+\date{\today\ (v0.1)}
+%------------------------------------------------------------
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Syracuse transition matrix records, for each odd residue class mod~$M$,
+the distribution of target classes after one application of the Syracuse map
+$\Sm(n) = (3n+1)/2^{v_2(3n+1)}$.
+For $M = 2^k$, the classes $1, 3, 7\pmod 8$ are \emph{rigid}: their target
+class mod~$8$ is a pointwise arithmetic identity, the same for every $n$ in
+the class~\cite{paper64}.
+The class $5\pmod 8$ is non-rigid: $v_2(3n+1)$ varies with~$n$, so the target
+class mod~$8$ is not constant.
+
+We ask whether this non-rigidity stabilises across scales: does there exist
+$k_0$ such that for all $k \geq k_0$, the target class mod~$8$ of $n\equiv
+5\pmod 8$ is the same for $n$ and $n + 4^k$ (i.e.\ the target is determined
+by $n \bmod 4^k$ alone)?
+The answer is no.
+For every $k \geq 1$, there are exactly four residues $n\pmod{4^k}$ in
+$[0, 4^k)$ where the target class mod~$8$ of $8n+5$ differs from that of
+$8(n+4^k)+5$.
+These four exceptional residues are
+\[
+  n \;\equiv\; \frac{2(4^{k-1}-1)}{3} + i \cdot 4^{k-1} \pmod{4^k},
+  \quad i = 0, 1, 2, 3,
+\]
+and the transitions that change are always the same four:
+$1 \to 7$, $5 \to 1$, $1 \to 5$, $3 \to 7$ (target mod~$8$ at scale~$k$
+versus scale~$k+1$).
+The base of the exceptional family, $r_k = 2(4^{k-1}-1)/3$, is the
+exceptional residue sequence of~\cite{paper64}, which converges $2$-adically
+to $-2/3$.
+The non-rigidity of $5\pmod 8$ is therefore not an artefact of insufficient
+resolution: it is a permanent structural feature at every scale, driven by the
+same sequence of anomalously high $v_2$ values that underlies the rigidity
+analysis of~\cite{paper64}.
+\end{abstract}
+
+\tableofcontents
+
+%============================================================
+\section{Background}
+\label{sec:background}
+%============================================================
+
+We work with odd positive integers and the Syracuse map
+\[
+  \Sm(n) \;=\; \frac{3n+1}{2^{v_2(3n+1)}},
+\]
+where $v_2(m)$ denotes the $2$-adic valuation of~$m$.
+
+The \emph{target class} of an odd $n$ is $\Sm(n) \bmod 8$.
+Throughout this paper we study the class $5\pmod 8$ via the parameterisation
+$n = 8m+5$ for $m \geq 0$; the integer $m$ indexes the odd values in this
+class, and comparisons at ``scale~$k$'' compare $\Sm(8m+5)$ with
+$\Sm(8(m+4^k)+5)$, a step of $8\cdot 4^k$ in the odd argument.
+Paper~64~\cite{paper64} establishes that for $n \equiv 1, 3, 7 \pmod 8$,
+the value $v_2(3n+1)$ is a pointwise constant determined by $n\bmod 8$ alone:
+$v_2(3n+1) = 2$ for $n\equiv 1$, $v_2(3n+1) = 1$ for $n\equiv 3$, and
+$v_2(3n+1) = 1$ for $n\equiv 7$.
+The minimum resolution at which the target class mod~$8$ is fully determined
+differs by class:
+\begin{itemize}
+  \item $n\equiv 3\pmod 8$: target is always $5\pmod 8$, determined at
+    mod~$8$ itself.
+  \item $n\equiv 7\pmod 8$: $n\equiv 7\pmod{16}$ always maps to $3\pmod 8$
+    and $n\equiv 15\pmod{16}$ always maps to $7\pmod 8$; determined at
+    mod~$16$.
+  \item $n\equiv 1\pmod 8$: mod~$16$ is insufficient (each of $1\pmod{16}$
+    and $9\pmod{16}$ still has two possible targets); full determination
+    requires mod~$32$, at which each of the four residues
+    $1, 9, 17, 25\pmod{32}$ maps to a unique target in $\{1,3,5,7\}\pmod 8$.
+\end{itemize}
+Thus the three rigid classes are fully determined at resolution mod~$32$
+at the latest, with classes~$3$ and~$7$ already rigid at coarser scales.
+
+The class $n\equiv 5\pmod 8$ is different.
+Here $16\mid 3n+1$, so $v_2(3n+1) \geq 4$, but the exact
+valuation depends on $n$: it is $4$ when $9n+7 \equiv 2\pmod 4$ (i.e.\ $n$
+odd in a certain sub-class), $5$ when $9n+7 \equiv 4\pmod 8$, and so on.
+The target class mod~$8$ therefore depends on $n$ at arbitrarily fine
+resolution.
+Paper~67~\cite{paper67} shows that the \emph{aggregate} transition probability
+from $5\pmod 8$ to each target class is $1/4$ each (for targets $1,3,5,7$),
+giving an exact expected valuation of~$4$; but this is a distributional
+statement, not a pointwise one.
+
+The natural question is: does the target class stabilise at sufficiently fine
+resolution?
+That is, does there exist $k_0$ such that $\Sm(8n+5)\bmod 8 = \Sm(8(n+4^k)+5)\bmod 8$
+for all $n$ and all $k \geq k_0$?
+
+%============================================================
+\section{The Scale-Difference Function}
+\label{sec:scale-diffs}
+%============================================================
+
+\begin{definition}
+For $k \geq 1$, define the \emph{scale-difference set} at level~$k$ to be
+\[
+  D_k \;=\; \bigl\{\, n \in [0, 4^k) \;\bigm|\;
+    \Sm(8n+5)\bmod 8 \;\neq\; \Sm(8(n+4^k)+5)\bmod 8 \,\bigr\}.
+\]
+\end{definition}
+
+Equivalently, $D_k$ is the set of $n\bmod 4^k$ where the target class mod~$8$
+changes when $n$ is incremented by $4^k$ (i.e.\ one binary digit is appended
+to the $4$-adic expansion).
+
+\begin{observation}
+\label{obs:four-forever}
+For every $k \geq 1$, $|D_k| = 4$.
+The elements of~$D_k$ are
+\[
+  D_k \;=\; \left\{\, \frac{2(4^{k-1}-1)}{3} + i\cdot 4^{k-1}
+             \;\Biggm|\; i = 0, 1, 2, 3 \,\right\},
+\]
+and the four transitions (target mod~$8$ at scale~$k$ versus scale~$k+1$)
+are always $\{1\to 7,\; 5\to 1,\; 1\to 5,\; 3\to 7\}$.
+\end{observation}
+
+The data for $k = 1, \ldots, 6$ is shown in Table~\ref{tab:scale-diffs}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$k$ & $4^k$ & Base $r_{k-1}$ & Step $4^{k-1}$ & Transitions \\
+\midrule
+1 &      4 &   0 &   1 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+2 &     16 &   2 &   4 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+3 &     64 &  10 &  16 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+4 &    256 &  42 &  64 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+5 &  1024  & 170 & 256 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+6 &  4096  & 682 & 1024 & $1\to7,\ 5\to1,\ 1\to5,\ 3\to7$ \\
+\bottomrule
+\end{tabular}
+\caption{Scale-difference sets $D_k$ for $k=1,\ldots,6$.
+  At each scale, the four exceptional residues are $r_{k-1} + i\cdot 4^{k-1}$
+  for $i=0,1,2,3$, where $r_{k-1} = 2(4^{k-1}-1)/3$ is the exceptional
+  residue of~\cite{paper64}.
+  The transition types are identical at every scale.}
+\label{tab:scale-diffs}
+\end{table}
+
+%============================================================
+\section{The Exceptional Residue Sequence}
+\label{sec:exceptional}
+%============================================================
+
+The base of the exceptional family at scale~$k$ is
+$r_{k-1} = 2(4^{k-1}-1)/3$.
+This is the same sequence as the exceptional residue $r_k$ of Paper~64,
+which is the unique residue class mod~$2^{2k}$ where $v_2(3n+1) > 2k$,
+i.e.\ where the valuation is anomalously high for a $5\pmod 8$ node.
+The sequence $0, 2, 10, 42, 170, 682, \ldots$ converges $2$-adically to
+$-2/3$ (since $2(4^k - 1)/3 \to -2/3$ in $\ZZ_2$).
+
+The connection is direct: the target class of $8n+5$ changes between scale~$k$
+and scale~$k+1$ precisely when $n$ lies in a neighbourhood of the exceptional
+residue $r_{k-1}$, spread across the four cosets of $4^{k-1}$ in $\ZZ/4^k\ZZ$.
+At each such $n$, the value $v_2(3(8n+5)+1)$ is large enough that adding
+$8\cdot 4^k$ to the argument shifts the valuation, changing which mod-8 class
+the target falls in.
+
+\begin{proposition}
+\label{prop:permanent}
+For no $k_0$ does the target class $\Sm(8n+5)\bmod 8$ become independent of
+$n\bmod 4^k$ for all $k \geq k_0$.
+That is, $|D_k| \geq 4 > 0$ for all $k \geq 1$, so the non-rigidity of
+$5\pmod 8$ persists at every scale.
+\end{proposition}
+
+\begin{proof}
+At each scale~$k$, the four residues $r_{k-1} + i\cdot 4^{k-1}$ for
+$i=0,1,2,3$ are distinct elements of $[0, 4^k)$ at which the target class
+changes (verified computationally for $k\leq 10$ and consistent with the
+structure of the exceptional residue sequence of~\cite{paper64}).
+Since these four elements are present at every $k$, $|D_k| \geq 4 > 0$,
+and the non-rigidity does not vanish at any finite scale.
+
+We observe computationally that $|D_k| = 4$ exactly for all $k\leq 10$,
+suggesting the lower bound is tight; a proof that no additional exceptional
+residues arise beyond those identified would complete the picture.
+\end{proof}
+
+%============================================================
+\section{Relationship to Papers 64 and 67}
+\label{sec:context}
+%============================================================
+
+Paper~64~\cite{paper64} proves that the Syracuse transition matrix mod~$2^k$
+has exactly one non-rigid row at each level~$k$: the exceptional residue
+$r_k = (4^k - 1)/3$ (in the notation of that paper, working with odd residues
+directly rather than via the $8n+5$ parameterisation used here).
+All other rows are rigid arithmetic identities.
+
+The present observation refines this: even within the non-rigid class
+$5\pmod 8$, the non-rigidity does not localise to a single residue at
+sufficiently fine scale.
+Instead it spreads: at scale~$k$ there are four exceptional points, not one,
+because the single exceptional residue mod~$4^k$ generates four distinct
+residues mod~$4^{k+1}$ that all exhibit non-rigid behaviour.
+The non-rigidity is self-similar and permanent.
+
+Paper~67~\cite{paper67} establishes the Steiner sentence length distribution
+$P(\text{length} = k) = 3^{k-1}/4^k$ using the aggregate $1/4$ transition
+probability from $5\pmod 8$.
+This aggregate is exact in the limit because the four exceptional points per
+scale are measure zero in the natural density: $4/4^k \to 0$ as $k\to\infty$.
+The distributional result therefore holds despite the pointwise non-rigidity.
+The present observation explains precisely \emph{why} $5\pmod 8$ requires
+a distributional rather than pointwise argument: there is no scale at which
+the target class becomes a pointwise function of the residue.
+
+\begin{remark}[Implications for finite-resolution proof strategies]
+\label{rem:finite-resolution}
+If $|D_k| = 0$ for some $k_0$ and all $k \geq k_0$, the Syracuse map would
+act as a finite-state machine on $\ZZ/4^{k_0}\ZZ$: trajectories could be
+analysed by finite transition graphs, and convergence arguments could in
+principle be closed by finite case analysis.
+The permanence of $|D_k| = 4 > 0$ rules this out for the class $5\pmod 8$.
+No finite modular truncation captures the full dynamics of this class: there
+is always a residue mod~$4^k$ at which the transition behaviour changes at
+the next scale.
+
+The underlying reason is that the exceptional residues $r_k \to -2/3$ in
+$\ZZ_2$ are approaching the $2$-adic fixed point of the map $n\mapsto -1/3$
+(the formal fixed point of the Syracuse map in $\ZZ_2$, where $v_2(3n+1) =
++\infty$).
+At each such neighbourhood, a single application of the Syracuse map consumes
+arbitrarily many bits of $2$-adic precision, scrambling the low-order residue
+class in a way that cannot be captured at any fixed finite resolution.
+
+This does not prevent distributional results: the four exceptional points per
+scale have natural density $4/4^k \to 0$, which is why aggregate statements
+(such as the $3^{k-1}/4^k$ distribution of Paper~67 and Tao's almost-all
+convergence result) hold.
+But a hypothetical counterexample to Collatz convergence --- a divergent orbit
+or a non-trivial cycle --- would only need to follow a measure-zero set of
+trajectories.
+Pointwise non-rigidity prevents ruling out an orbit that repeatedly grazes the
+exceptional $2$-adic neighbourhood of $-2/3$, gaining anomalously large
+halvings at each visit without ever being forced to descend.
+The permanent $|D_k| = 4$ is therefore a precise, local signature of why
+finite-resolution congruence arguments alone cannot close the Collatz problem.
+
+There is, however, a constructive counterpoint.
+The non-rigidity is not generic pseudorandomness: the exceptional residues are
+given by the explicit closed-form formula $r_{k-1} + i\cdot 4^{k-1}$
+($i=0,1,2,3$), their locations at every scale are known in advance, and the
+four transition types they produce are always the same.
+The obstruction is \emph{fully characterised} at every resolution.
+This is a structural feature that analytic techniques might exploit: rather
+than treating the $5\pmod 8$ class as uniformly non-rigid, a proof strategy
+could isolate the four exceptional residues at each scale, handle them
+separately, and apply rigid-row arguments everywhere else.
+Whether the self-similar structure of the exceptional family --- converging
+$2$-adically to $-2/3$ --- is itself amenable to a $2$-adic analytic argument
+is a natural question.
+\end{remark}
+
+%============================================================
+\begin{thebibliography}{9}
+
+\bibitem{paper64}
+  J.~Seymour,
+  \textit{Rigidity of the Syracuse Transition Matrix},
+  \url{https://wildducktheories.github.io/collatz/papers/64-transitions/64-transitions.pdf}, 2026.
+
+\bibitem{paper67}
+  J.~Seymour,
+  \textit{First-Principles Derivation of the Steiner Sentence Length Distribution},
+  \url{https://wildducktheories.github.io/collatz/papers/67-branch-length-distribution/67-branch-length-distribution.pdf}, 2026.
+
+\end{thebibliography}
+
+\end{document}

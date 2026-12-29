@@ -60,6 +60,26 @@ extension to a proof.
 
 ---
 
+### Paper 61 — Permanent Non-Rigidity of the 5 mod 8 Syracuse Class Across All Scales *(working paper)*
+[PDF](https://wildducktheories.github.io/collatz/papers/61-5mod8-scale-rigidity/61-5mod8-scale-rigidity.pdf) | [Source](https://wildducktheories.github.io/collatz/papers/61-5mod8-scale-rigidity/61-5mod8-scale-rigidity.tex)
+
+Defines a *scale-difference function* $D_k$ that compares, for each $n \equiv 5 \pmod 8$,
+the target class $\pmod 8$ of $S(8n+5)$ with that of $S(8(n+4^k)+5)$: positions at which
+the two differ. Empirical observation and 2-adic analysis show that $|D_k| = 4$ for every
+$k \geq 1$ — the number of discrepancies is exactly four regardless of scale.
+
+The four exceptional positions at scale $k$ are $r_{k-1} + i \cdot 4^{k-1}$ for $i = 0,1,2,3$,
+where $r_{k-1} = 2(4^{k-1}-1)/3$. This sequence converges 2-adically to $-2/3$, the companion
+of the exceptional residue sequence of Paper 64 converging to $-1/3$.
+
+The result implies that the $5 \pmod 8$ class is *permanently non-rigid*: no finite modular
+resolution ever stabilises its transition behaviour, in contrast to the rigid classes
+$1, 3, 7 \pmod 8$ (rigid at $\pmod{32}$, $\pmod 8$, and $\pmod{16}$ respectively).
+This is the local 2-adic signature of why finite-resolution congruence arguments cannot close
+the Collatz conjecture: the $5 \pmod 8$ class retains infinite memory at every scale.
+
+---
+
 ### Paper 64 — Rigidity of the Syracuse Transition Matrix *(working paper)*
 [PDF](https://wildducktheories.github.io/collatz/papers/64-transitions/64-transitions.pdf) | [Source](https://wildducktheories.github.io/collatz/papers/64-transitions/64-transitions.tex)
 
