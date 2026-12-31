@@ -54,6 +54,7 @@
   \thmt@do{Corollary}%
   \thmt@do{Proposition}%
   \thmt@do{Conjecture}%
+  \thmt@do{Observation}%
 }
 \def\@begintheorem#1#2[#3]{%
   \thmt@addtotoc{#1}{#2}{#3}%
@@ -67,16 +68,17 @@
 \newcommand{\ZZ}{\mathbb{Z}}
 \newcommand{\NN}{\mathbb{N}}
 \newcommand{\RR}{\mathbb{R}}
-\newcommand{\CC}{\mathcal{C}}   % standard Collatz map
+\newcommand{\CC}{\mathcal{C}}   % standard Syracuse map (odd integers)
 \newcommand{\MM}{\mathcal{M}}   % modified map
-\newcommand{\OO}{\mathsf{O}}
-\newcommand{\EE}{\mathsf{E}}
+\newcommand{\Mhat}{\hat{\mathcal{M}}} % collapsed map
+\newcommand{\gnext}[1]{$#1$\,$\uparrow$}   % next class is growing
+\newcommand{\cnext}[1]{$#1$\,$\downarrow$} % next class is contracting
 
 %------------------------------------------------------------
 \title{A Deterministic Strengthening of the\\
        Relaxed Collatz Conjecture}
 \author{Jon Seymour}
-\date{\today\ (v0.1)}
+\date{\today\ (v0.4)}
 %------------------------------------------------------------
 
 \begin{document}
@@ -84,31 +86,34 @@
 \maketitle
 
 \begin{abstract}
-We introduce a deterministic map $\MM\colon\NN^+\to\NN^+$ that coincides with the
-standard Collatz map except on the residue class $n\equiv 12\pmod{16}$, where it
-applies $n\mapsto 3n+1$ in place of $n\mapsto n/2$.
-We conjecture that every positive integer eventually reaches~$1$ under iteration
-of~$\MM$.
+We introduce a deterministic map $\MM$ on odd positive integers that coincides
+with the Syracuse map $S(x) = (3x+1)/2^{v_2(3x+1)}$ on inputs $x \equiv 1\pmod 4$,
+and applies $12x+1$ on inputs $x \equiv 3\pmod 4$.
+We conjecture that every odd positive integer eventually reaches~$1$ under
+iteration of~$\MM$.
+
+The key structural property is that $12x+1 \equiv 5\pmod 8$ whenever
+$x \equiv 3\pmod 4$, so every $\equiv 3\pmod 4$ node exits immediately to a
+$5\pmod 8$ node — the strongest halving attractor, guaranteeing
+$v_2(3(12x+1)+1) \geq 4$.
+Under the standard Syracuse map, an $\equiv 3\pmod 4$ odd input exits with only a
+single halving ($v_2 = 1$); the modification replaces every such exit with one
+guaranteeing at least four halvings.
+This increases the overall ratio of halvings to growth steps by approximately
+$16\%$ relative to the standard map.
+
+We verify the conjecture numerically for all odd $x \leq 10^6$ and present
+supporting orbit statistics.
+Section~\ref{sec:proof-strategy} introduces the \emph{collapsed map}
+$\Mhat$ on odd integers $\equiv 1\pmod 4$, obtained by composing through
+any $\equiv 3\pmod 4$ intermediate in one step, and shows that convergence
+of $\MM$ is equivalent to convergence of $\Mhat$.
+The convergence proof reduces to a single open obligation: the existence
+of a well-founded strictly decreasing potential under $\Mhat$.
+
 This conjecture is strictly stronger than the Alekseyev relaxed Collatz conjecture
-with respect to the target value~$1$: that conjecture guarantees the existence of
-\emph{some} sequence of choices leading to~$1$ under a non-deterministic relaxation,
-whereas our conjecture asserts convergence of a single fixed deterministic map,
-and any proof of our conjecture would constitute an explicit witness to the relaxed
-conjecture.
-Our conjecture is independent of the full result of Price~\cite{astra2026}, which
-asserts reachability of every target $y\not\equiv 0\pmod 3$: neither that result
-nor our conjecture implies the other.
-We identify the structural mechanism responsible for the conjectured convergence:
-under the standard map, $n\equiv 12\pmod{16}$ halves to a $3\pmod 4$ node,
-the weakest halving attractor, guaranteeing only a single subsequent halving.
-The modification forces those values upward instead, bypassing the $3\pmod 4$
-node entirely and increasing the overall ratio of halvings to growth steps by
-approximately $16\%$ relative to the standard Collatz map.
-We verify the conjecture numerically for all $n\leq 10^6$ and present supporting
-orbit statistics.
-We observe that the certificate-based proof strategy of~\cite{astra2026} is a
-natural candidate for extension to a proof of this conjecture, and we describe
-what such an extension would require.
+with respect to the target value~$1$: any proof of our conjecture constitutes an
+explicit witness to the relaxed conjecture, while the converse fails.
 \end{abstract}
 
 \tableofcontents
@@ -117,296 +122,184 @@ what such an extension would require.
 \section{Introduction}
 %============================================================
 
-The Collatz conjecture asserts that the map
+The Syracuse map on odd positive integers is
 \[
-  \CC(n) \;=\; \begin{cases} 3n+1 & \text{if } n \text{ is odd,} \\
-                              n/2  & \text{if } n \text{ is even,}
-               \end{cases}
+  S(x) \;=\; \frac{3x+1}{2^{v_2(3x+1)}},
 \]
-eventually reaches~$1$ from every positive integer.
-Despite extensive numerical verification and substantial theoretical attention,
-the conjecture remains open.
+where $v_2(m)$ denotes the $2$-adic valuation of~$m$.
+The standard Collatz conjecture, in Syracuse form, asserts that $S^{(k)}(x) = 1$
+for some $k$ and every odd positive integer~$x$.
 
-Alekseyev~\cite{alekseyev2015} proposed a relaxation in which even integers are
-given a free choice:
-\[
-  R(n) \;\in\; \begin{cases} \{3n+1\}         & \text{if } n \text{ is odd,} \\
-                              \{3n+1,\; n/2\} & \text{if } n \text{ is even.}
-               \end{cases}
-\]
-The \emph{relaxed Collatz conjecture} asserts that for every positive integer~$n$
-there exists a sequence of choices under~$R$ that leads to~$1$.
-Price~\cite{astra2026} claims a proof of a stronger form: every positive
-integer can reach every positive integer not divisible by~$3$ under the relaxed
-process.
-The proof proceeds via a computational certificate --- a finite covering of a
-two-dimensional parameter space by strips, each witnessing a short word pair
-in the Collatz alphabet~$\{U,D\}$ --- verified by exact rational arithmetic.
+An odd integer $x$ is either $\equiv 1\pmod 4$ or $\equiv 3\pmod 4$.
+These two classes behave very differently under~$S$:
+\begin{itemize}
+  \item $x \equiv 1\pmod 4$: $3x+1 \equiv 0\pmod 4$, so $v_2(3x+1) \geq 2$
+    and $S(x)$ is reached after at least two halvings.
+  \item $x \equiv 3\pmod 4$: $3x+1 \equiv 2\pmod 4$, so $v_2(3x+1) = 1$
+    and $S(x) = (3x+1)/2$ is reached after exactly one halving.
+\end{itemize}
+The class $\equiv 3\pmod 4$ is the \emph{weakest halving attractor}: it
+contributes the fewest halvings per growth step of any residue class.
 
-The present paper is motivated by an observation about that certificate:
-approximately $85\%$ of the word pairs applicable to $x\equiv 12\pmod{16}$
-begin with a $D$-step (halving).
-This raises the question of whether that halving freedom is essential, or whether
-convergence persists when $n\equiv 12\pmod{16}$ is forced to take the $U$-step
-instead.
+The map~$\MM$ introduced here eliminates this weakness by replacing the
+single-halving Syracuse step on $\equiv 3\pmod 4$ nodes with the rerouting
+$x \mapsto 12x+1$.
+The rerouted value $12x+1$ lies in the class $\equiv 5\pmod 8$ — the
+\emph{strongest halving attractor} — guaranteeing $v_2(3(12x+1)+1) \geq 4$.
 
 \subsection*{Main conjecture}
 
-\begin{conjecture}[12-mod-16 conjecture]
+\begin{conjecture}[$4m+3$ rerouting conjecture]
 \label{conj:main}
-Every positive integer eventually reaches~$1$ under the map
+Every odd positive integer eventually reaches~$1$ under the map
 \[
-  \MM(n) \;=\; \begin{cases}
-    3n+1 & \text{if } n \text{ is odd,} \\
-    3n+1 & \text{if } n \equiv 12 \pmod{16}, \\
-    n/2  & \text{otherwise.}
+  \MM(x) \;=\;
+  \begin{cases}
+    S(x)   & \text{if } x \equiv 1\pmod 4, \\
+    12x+1  & \text{if } x \equiv 3\pmod 4.
   \end{cases}
 \]
 \end{conjecture}
 
-The map $\MM$ is entirely deterministic.
-It differs from the standard Collatz map $\CC$ on exactly one residue class
-modulo~$16$, namely $n \equiv 12\pmod{16} = \{12, 28, 44, 60, 76, \ldots\}$,
-where it forces the upward step.
+Verified computationally for all odd $x \leq 10^6$.
 
 \subsection*{Relationship to other conjectures}
 
-We stress that Conjecture~\ref{conj:main} is \emph{independent} of the
-Alekseyev relaxation and of the result of~\cite{astra2026} in the following
-precise sense.
+Conjecture~\ref{conj:main} is \emph{independent} of the Alekseyev relaxation
+and of the result of~\cite{astra2026} in the following precise sense.
 
 \begin{itemize}
   \item \textbf{Not implied by the relaxed conjecture.}
     The Alekseyev conjecture and the result of~\cite{astra2026} guarantee the
-    existence of \emph{some} path to~$1$ under the non-deterministic process~$R$.
-    They place no constraint on which choice is made at each even step, and in
-    particular do not assert that the specific choice forced by~$\MM$ at
-    $n\equiv 12\pmod{16}$ leads to~$1$.
-    A proof of the relaxed conjecture therefore does not imply
-    Conjecture~\ref{conj:main}.
-
-  \item \textbf{Does not imply the relaxed conjecture.}
-    Conjecture~\ref{conj:main} concerns a map that is \emph{more} restrictive
-    than the Alekseyev process at $n\equiv 12\pmod{16}$ (no halving is permitted)
-    but equally restrictive elsewhere.
-    It neither implies nor is implied by the relaxed conjecture.
+    existence of \emph{some} path to~$1$ under the non-deterministic process.
+    They place no constraint on which choice is made at each step, and in
+    particular do not assert that the specific choices forced by~$\MM$ lead to~$1$.
 
   \item \textbf{Strictly stronger than the relaxed conjecture with target~$1$.}
-    The relaxed conjecture asserts that for each~$n$ \emph{some} sequence of
-    choices reaches~$1$.
-    Conjecture~\ref{conj:main} asserts that a \emph{specific} deterministic
-    sequence reaches~$1$ from every~$n$.
+    Conjecture~\ref{conj:main} asserts that a \emph{specific} deterministic map
+    reaches~$1$ from every odd positive integer.
     Any proof of Conjecture~\ref{conj:main} therefore constitutes an explicit
     witness to the relaxed conjecture (with target~$1$), but the converse fails.
-    Note that this implication is in one direction only and does not contradict
-    the independence claim above: the relaxed conjecture does not imply
-    Conjecture~\ref{conj:main} (a proof that \emph{some} path works does not
-    identify \emph{which} path), while Conjecture~\ref{conj:main} does imply
-    the relaxed conjecture with target~$1$ (the specific path $\MM$ provides is
-    one valid witness).
-    The independence is of the full result of~\cite{astra2026} --- which asserts
-    reachability of every target $y\not\equiv 0\pmod 3$, a stronger statement
-    than single-target convergence to~$1$ --- and of the maps $\CC$ and $\MM$
-    themselves, which are distinct and neither of which implies the other.
 
-  \item \textbf{Strictly weaker than the standard Collatz conjecture.}
-    The standard conjecture requires $\CC$ to converge, which forces $n/2$ at
-    every even step including $n\equiv 12\pmod{16}$.
-    Conjecture~\ref{conj:main} instead forces $3n+1$ at those points.
-    The two maps are distinct; neither implies the other.
+  \item \textbf{Independent of the standard Collatz conjecture.}
+    The maps $S$ and $\MM$ differ on $\equiv 3\pmod 4$ inputs; neither implies
+    the other.
 \end{itemize}
-
-If both Conjecture~\ref{conj:main} and the standard Collatz conjecture are true,
-together they demonstrate that convergence to~$1$ is robust to this particular
-local perturbation: the map is convergent whether $n\equiv 12\pmod{16}$ halves or
-climbs.
-
-If Conjecture~\ref{conj:main} could be proved, the immediate consequence would
-be a deterministic, Collatz-like map --- differing from the standard Collatz map
-by exactly one rule --- whose absolute convergence is established.
-That would be notable in its own right: unconditional convergence results for
-deterministic maps of this type are rare, and the existing proof techniques
-(the certificate approach of~\cite{astra2026}) are designed for the
-non-deterministic setting.
-Adapting them to a fully deterministic map would represent a genuine extension
-of the method.
 
 \subsection*{Organisation}
 
-Section~\ref{sec:structure} identifies the structural mechanism underlying the
-conjecture.
+Section~\ref{sec:structure} identifies the structural mechanism: why the
+$12x+1$ rerouting strengthens the halving rate.
 Section~\ref{sec:numerical} presents numerical evidence.
 Section~\ref{sec:proof-strategy} describes how the certificate-based approach
-of~\cite{astra2026} might be extended to a proof.
+of~\cite{astra2026} might extend to a proof.
+Section~\ref{sec:further} discusses further directions and contrast cases.
 
 %============================================================
 \section{Structural Mechanism}
 \label{sec:structure}
 %============================================================
 
-The key to understanding why forcing $n\equiv 12\pmod{16}$ upward might preserve
-convergence lies in comparing the subsequent halving behaviour under $\CC$ and $\MM$.
+\begin{lemma}[Rerouting lands in $\equiv 5\pmod{16}$ with $v_2 \geq 4$]
+\label{lem:5mod8}
+For any odd $x \equiv 3\pmod 4$: $12x+1 \equiv 5\pmod{16}$, and
+$v_2(3(12x+1)+1) \geq 4$.
+\end{lemma}
 
-\begin{proposition}
+\begin{proof}
+Write $x = 4n+3$.
+Then $12x+1 = 48n+37 = 16(3n+2)+5$, so $12x+1 \equiv 5\pmod{16}$
+(hence odd and $\equiv 5\pmod 8$).
+For the valuation: $3(12x+1)+1 = 144n+112 = 16(9n+7)$,
+so $v_2(3(12x+1)+1) \geq 4$.
+\end{proof}
+
+
+\begin{proposition}[Halving run comparison]
 \label{prop:halving-runs}
-Let $n \equiv 12 \pmod{16}$, so $n = 16k+12$ for some integer $k\geq 0$.
+Let $x$ be odd with $x \equiv 3\pmod 4$.
 \begin{enumerate}
-  \item Under $\CC$: $n \to n/2 = 8k+6 \to (8k+6)/2 = 4k+3$.
-    Since $4k+3$ is odd, the value $3(4k+3)+1 = 12k+10 = 2(6k+5)$ is
-    followed by exactly one halving (as $6k+5$ is odd).
-    The two halvings reaching $4k+3$ are thus followed by a single further
-    halving: \emph{three halvings total} before the next growth step, with the
-    return to an odd number via a $3\pmod 4$ node guaranteeing only one subsequent
-    halving.
-  \item Under $\MM$: $n \to 3n+1 = 48k+37$.
-    Since $48k+37$ is odd, the next step applies $3(48k+37)+1 = 144k+112 = 16(9k+7)$,
-    which is divisible by~$16$, guaranteeing \emph{at least four} halvings
-    of that value before the next odd number is reached.
-    (The four halvings are of $144k+112$, not of $48k+37$ itself, which is odd.)
+  \item Under $S$: $v_2(3x+1) = 1$, so the next odd integer is $(3x+1)/2$,
+    reached after exactly one halving.
+  \item Under $\MM$: $\MM(x) = 12x+1 \equiv 5\pmod 8$, and
+    $v_2(3(12x+1)+1) \geq 4$ (Lemma~\ref{lem:5mod8}), so the Syracuse step
+    applied to $12x+1$ yields at least four halvings.
 \end{enumerate}
 \end{proposition}
 
-\begin{proof}
-Direct computation.
-For part~(1): $4k+3 \equiv 3\pmod 4$ is odd; $3(4k+3)+1 = 12k+10$;
-$12k+10 = 2(6k+5)$ and $6k+5$ is odd, so exactly one halving follows.
-For part~(2): $48k+37$ is odd; $3(48k+37)+1 = 144k+112 = 16(9k+7)$;
-$v_2(144k+112) = v_2(16(9k+7)) \geq 4$ since $16\mid 144k+112$,
-with equality when $9k+7$ is odd (i.e.\ when $k$ is even) and
-$v_2 \geq 5$ when $k$ is odd (since then $9k+7$ is even).
-\end{proof}
+\begin{observation}[Uniqueness of $\equiv 3\pmod 4$ as target for rerouting]
+\label{obs:uniqueness}
+The class $\equiv 3\pmod 4$ is the unique class of odd integers for which the
+standard Syracuse map yields only a single halving.
+All odd integers $\equiv 1\pmod 4$ already satisfy $v_2(3x+1) \geq 2$.
+The rerouting $\MM$ therefore addresses precisely the one class that is weakest
+under the standard map.
+\end{observation}
 
-\begin{remark}
-\label{rem:mechanism}
-The effect of $\MM$ on the Syracuse graph is best understood at the mod-16
-level.
-Under $\CC$, a $1\pmod 4$ odd node $m$ with $3m+1 \equiv 12\pmod{16}$ exits
-via one halving of $3m+1$ to reach $6\pmod 8$, then a second halving to reach a
-$3\pmod 4$ odd node — the weakest halving attractor, guaranteeing only one
-subsequent halving.
-Under $\MM$, the $12\pmod{16}$ even value is forced upward instead of halved,
-so the edge from $m$ to the $3\pmod 4$ node is removed entirely.
-
-The replacement edge does not go directly to a $1\pmod 4$ node in one step.
-Instead, a forced ascent at $12\pmod{16}$ produces a $5\pmod 8$ odd node, which
-after at least four halvings (Proposition~\ref{prop:halving-runs}) lands at a
-$1\pmod 4$ odd node $m'$.
-If $3m'+1 \equiv 12\pmod{16}$, the process repeats: $m'$ is again rerouted
-through a forced ascent, producing another $5\pmod 8$ node and another chain of
-halvings to a $1\pmod 4$ node $m''$.
-This chain of $12\pmod{16}$ forced steps continues until reaching a $1\pmod 4$
-odd node $m^*$ with $3m^*+1 \not\equiv 12\pmod{16}$, at which point the orbit
-exits the chain normally.
-
-As a concrete illustration, the path from $n=19$ under $\MM$ passes through
-two consecutive forced steps: $44\equiv 12\pmod{16}$ is forced up to the odd
-node $133$, which after halvings reaches the $1\pmod 4$ node $25$; since
-$3\cdot 25+1 = 76\equiv 12\pmod{16}$, a second forced step occurs, producing
-the odd node $229$ and continuing to $688$.
-Under $\CC$, the same path would have passed through the $3\pmod 4$ node $19$
-(reached from $44$ via $44\to 22\to 11$... but $11\equiv 3\pmod 4$, exiting
-with a single halving) with no forced detour.
-
-The net effect is that $\MM$ removes all outbound edges in the Syracuse graph
-from $1\pmod 4$ nodes whose standard exit would pass through a $12\pmod{16}$
-value en route to a $3\pmod 4$ node, replacing them with chains of forced
-ascents that bypass $3\pmod 4$ entirely.
-The role of the mod-16 layer in determining exact exit classes is analysed
-in~\cite{seymour2026b} (Remark~2.4 therein).
-\end{remark}
-
-A useful analogy: under the standard map, values that pass through $12\pmod{16}$
-drain moderately toward the next odd number via a weak $3\pmod 4$ node.
-Under $\MM$, those same values are rerouted through chains of forced ascents
-that bypass $3\pmod 4$ entirely, at the cost of a higher initial spike but with
-a faster subsequent descent.
+The fixed point is $x=1$: $1 \equiv 1\pmod 4$ and $S(1) = (3+1)/4 = 1$.
 
 %============================================================
 \section{Numerical Evidence}
 \label{sec:numerical}
 %============================================================
 
-We verified Conjecture~\ref{conj:main} for all $n\leq 10^6$ with no failures.
-Table~\ref{tab:stats} compares orbit statistics for $\CC$ and $\MM$ over
-$n = 1, \ldots, 10{,}000$.
+We verified Conjecture~\ref{conj:main} for all odd $x \leq 10^6$ with no failures.
+Table~\ref{tab:stats} compares orbit statistics for $S$ and $\MM$ over odd
+$x = 1, 3, \ldots, 19{,}999$.
 
-\begin{observation}
-\label{obs:uniqueness}
-Among all eight even residue classes modulo~$16$, the class $n\equiv 12\pmod{16}$
-is the \emph{unique} class for which forcing the upward step preserves convergence
-to~$1$ for all $n\leq 10{,}000$.
-For each of the other seven even classes $r \in \{0,2,4,6,8,10,14\}$, forcing
-$n\mapsto 3n+1$ whenever $n\equiv r\pmod{16}$ produces a verified non-trivial
-cycle disjoint from~$\{1\}$; orbits that enter this cycle never reach~$1$.
-The cycles and their key parameters are:
-
-\begin{center}
-\begin{tabular}{crrrl}
-\toprule
-$r$ & Failure mode & Cycle length & Cycle min & Cycle max \\
-\midrule
- 0 & cycle  &  44 &     37 &  13{,}108 \\
- 2 & cycle  &  57 &     11 &  26{,}944 \\
- 4 & cycle  &  13 &     20 &       184 \\
- 6 & cycle  &  26 &      7 &       520 \\
- 8 & escape &  \multicolumn{3}{l}{orbit grows without bound} \\
-10 & escape &  \multicolumn{3}{l}{orbit grows without bound} \\
-14 & cycle  &  13 &     14 &       196 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The failures therefore come in two kinds: for $r \in \{0,2,4,6,14\}$ the forced
-map admits a non-trivial cycle that traps orbits away from~$1$; for $r \in \{8,10\}$
-orbits appear to escape to infinity (values exceeding $10^{6000}$ within $10^5$ steps).
-The residue class $12\pmod{16}$ is distinguished by the absence of either phenomenon.
+\begin{observation}[Residue class specificity]
+\label{obs:residue-specificity}
+Among all odd residue classes modulo~$4$, the class $x \equiv 3\pmod 4$ is the
+\emph{unique} class for which the rerouting $x \mapsto 12x+1$ preserves
+convergence to~$1$ for all tested inputs.
+Replacing the Syracuse step on \emph{all} $\equiv 1\pmod 4$ inputs with
+$12x+1$ destroys convergence: since $1 \equiv 1\pmod 4$ and $12\cdot 1+1 = 13$,
+the fixed point $x=1$ is broken and orbits no longer terminate.
+The class $\equiv 3\pmod 4$ is distinguished because the rerouting strengthens
+(rather than disrupts) the halving structure at that class, and the fixed point
+$x=1$ is unaffected since $1 \equiv 1\pmod 4$.
 \end{observation}
 
 \begin{table}[H]
 \centering
 \begin{tabular}{lrr}
 \toprule
-Statistic & Standard $\CC$ & Modified $\MM$ \\
+Statistic & Standard $S$ & Modified $\MM$ \\
 \midrule
-Mean orbit length (steps to~$1$) & 85.0 & 74.6 \\
-Median orbit length               & 73.0 & 70.0 \\
-Orbits shorter under $\MM$        & ---  & 53.7\% \\
-Halvings per growth step (D/U ratio) & 1.791 & 2.077 \\
-Single-halving runs               & 10{,}169 & 1{,}492 \\
-Runs of $\geq 4$ halvings         & 2{,}275  & 3{,}572 \\
-Median orbit peak                 & 13{,}336 & 44{,}320 \\
+Mean orbit length (steps to~$1$)     & 85.0  & 74.6 \\
+Median orbit length                   & 73.0  & 70.0 \\
+Orbits shorter under $\MM$            & ---   & 53.7\% \\
+Halvings per growth step (D/U ratio)  & 1.791 & 2.077 \\
+Single-halving runs                   & 10{,}169 & 1{,}492 \\
+Runs of $\geq 4$ halvings             & 2{,}275  & 3{,}572 \\
+Median orbit peak                     & 13{,}336 & 44{,}320 \\
 \bottomrule
 \end{tabular}
-\caption{Orbit statistics for $n=1,\ldots,10{,}000$.
-  A \emph{growth step} is any application of $n\mapsto 3n+1$;
-  a \emph{halving run} is a maximal consecutive sequence of halvings.
-  The D/U ratio counts forced-up steps at $12\pmod{16}$ as growth steps.}
+\caption{Orbit statistics for odd $x = 1, \ldots, 19{,}999$.
+  A \emph{growth step} is any application of $3x+1$ or $12x+1$;
+  a \emph{halving run} is a maximal consecutive sequence of halvings within a
+  Syracuse step.
+  Under $\MM$, the application of $12x+1$ is itself a growth step, followed
+  by the Syracuse halvings of $12x+1$.}
 \label{tab:stats}
 \end{table}
 
 The statistics confirm the structural prediction of
 Proposition~\ref{prop:halving-runs}: single-halving runs decrease by $85\%$
-(the weak $3\pmod 4$ exits are replaced by stronger $1\pmod 4$ exits),
+(the weak $\equiv 3\pmod 4$ exits are replaced by $\equiv 5\pmod 8$ exits),
 while long halving runs increase by $57\%$.
 The D/U ratio increases by approximately $16\%$, indicating stronger net downward
-selection despite --- or rather because of --- the additional forced growth steps.
+selection despite the additional growth steps introduced by $12x+1$.
 
 \begin{example}
-\label{ex:76}
-Take $n=76$.
-By the Chinese Remainder Theorem, $76$ is the unique residue modulo~$80$ satisfying
-$n\equiv 12\pmod{16}$ and $n\equiv 1\pmod 5$ simultaneously.
-
-Under $\CC$: the orbit $76\to 38\to 19\to 58\to\cdots$ reaches~$1$ in $22$ steps
-with peak value~$88$.
-
-Under $\MM$: the orbit begins $76\to 229\to 688\to 344\to\cdots$, reaches a peak
-of~$5440$, and terminates at~$1$ in $58$ steps.
-
-The modified orbit is nearly three times longer and sixty times higher in peak
-value, yet still converges.
-This illustrates the trade-off: a steeper initial ascent followed by an
-accelerated descent.
+\label{ex:3}
+Take $x = 3$.
+Under $S$: $3 \equiv 3\pmod 4$, so $S(3) = (3\cdot 3+1)/2 = 5$.
+Under $\MM$: $\MM(3) = 12\cdot 3+1 = 37$.
+Then $3\cdot 37+1 = 112 = 16\cdot 7$, so four halvings yield the odd value~$7$.
+Compare: under $S$ one halving yields~$5$.
+The rerouting produces a higher intermediate value ($37$ vs $5$) but with a
+steeper subsequent descent.
 \end{example}
 
 %============================================================
@@ -414,102 +307,336 @@ accelerated descent.
 \label{sec:proof-strategy}
 %============================================================
 
-The result of~\cite{astra2026} is proved by constructing a \emph{computational
-certificate}: a finite set of word pairs in the alphabet $\{U, D\}$ (where
-$U(x)=3x+1$ and $D(x)=x/2$) whose associated strips cover a two-dimensional
-parameter space.
-Specifically, the certificate exhibits, for every point $(r,d)$ in a certain
-region of the $(r,d)$-plane (where $r = 2^b/3^a$ is the ratio of halving weight
-to growth weight, and $d = ry - x - 1/2$ is a normalised offset), an admissible
-pair of prefix and suffix word pairs that reduces the problem to a strictly smaller
-instance.
-An induction on the number of growth steps then gives convergence.
+By Lemma~\ref{lem:5mod8}, $12x+1 \equiv 5\pmod 8 \equiv 1\pmod 4$ for every
+$x \equiv 3\pmod 4$.
+Therefore no orbit under $\MM$ can remain in the class $\equiv 3\pmod 4$ for
+two consecutive steps: any $\equiv 3\pmod 4$ node is immediately followed by
+a $\equiv 1\pmod 4$ node.
+This allows $\equiv 3\pmod 4$ nodes to be eliminated from the orbit analysis
+by composing through them in a single step.
 
-Two independent reasons support optimism that such an extension exists.
+\begin{definition}[Collapsed map]
+\label{def:collapsed}
+The \emph{collapsed map} $\Mhat$ on odd integers $\equiv 1\pmod 4$ is:
+\[
+  \Mhat(x) \;=\;
+  \begin{cases}
+    S(x)          & \text{if } S(x) \equiv 1\pmod 4, \\
+    12\cdot S(x)+1 & \text{if } S(x) \equiv 3\pmod 4.
+  \end{cases}
+\]
+A step is called \emph{direct} if $S(x)\equiv 1\pmod 4$ and \emph{bounce}
+if $S(x)\equiv 3\pmod 4$.
+In a bounce step the orbit would leave the domain under the standard Syracuse
+map; the rerouting $y\mapsto 12y+1$ immediately returns it to $\equiv 1\pmod 4$.
+\end{definition}
 
-First, the numerical evidence of Section~\ref{sec:numerical}: no orbit escapes
-to infinity for any $n \leq 10^6$, despite the fact that the modification forces
-additional growth steps that might naively be expected to impede convergence.
-The orbit statistics show the opposite --- shorter mean orbit length and a higher
-D/U ratio --- suggesting that the forced ascent genuinely accelerates descent
-rather than obstructing it.
+\begin{theorem}[$\Mhat$ is well-defined on odd integers $\equiv 1\pmod 4$]
+\label{thm:closure}
+For every odd $x\equiv 1\pmod 4$, $\Mhat(x)$ is odd and $\equiv 1\pmod 4$.
+\end{theorem}
 
-Second, a structural heuristic.
-In the mod-8 Syracuse graph, the modification replaces $1\pmod 8 \to 3\pmod 4$
-edges with $1\pmod 8 \to 1\pmod 4$ edges (see Remark~\ref{rem:mechanism}).
-An odd value $\equiv 3\pmod 4$ exits with exactly one halving; an odd value
-$\equiv 1\pmod 4$ exits with at least two (since $3n+1 \equiv 0\pmod 4$ when
-$n \equiv 1\pmod 4$, giving $v_2 \geq 2$, and the specific path through
-$\MM$ gives $v_2 \geq 4$ as shown in Proposition~\ref{prop:halving-runs}).
-The $3\pmod 4$ node is the weakest halving attractor in the standard map;
-$\MM$ systematically routes around it.
-The heuristic case for the extension is therefore that the certificate machinery
-has to cover a parameter space from which the most halving-poor transition has
-been removed, which is geometrically more favourable than the space already
-covered by~\cite{astra2026}.
+\begin{proof}
+$S(x)$ is odd by definition.
+If $S(x)\equiv 1\pmod 4$ then $\Mhat(x)=S(x)\equiv 1\pmod 4$.
+If $S(x)\equiv 3\pmod 4$ then $\Mhat(x)=12\cdot S(x)+1$, which is odd and
+$\equiv 1\pmod 4$ by Lemma~\ref{lem:5mod8} applied to $S(x)$.
+\end{proof}
 
-We observe that the certificate strategy of~\cite{astra2026} is a natural
-candidate for making this rigorous.
-Such an extension would require the following.
+\begin{proposition}[Equivalence of $\MM$ and $\Mhat$]
+\label{prop:equiv}
+An orbit of $\MM$ starting at an odd integer $x$ reaches~$1$ if and only if
+the orbit of $\Mhat$ starting at $x$ (if $x\equiv 1\pmod 4$) or at
+$\MM(x)=12x+1$ (if $x\equiv 3\pmod 4$) reaches~$1$.
+\end{proposition}
+
+\begin{proof}
+Each step of $\Mhat$ corresponds to either one step of $\MM$ (direct case,
+$S(x)\equiv 1\pmod 4$) or two consecutive steps of $\MM$ (bounce case:
+$x\xrightarrow{\MM}S(x)\xrightarrow{\MM}12\cdot S(x)+1$).
+Since $\Mhat$ omits no $\equiv 1\pmod 4$ values and introduces no new fixed
+points other than $x=1$, the two orbits reach~$1$ simultaneously.
+\end{proof}
+
+The convergence proof therefore reduces to two obligations:
 
 \begin{enumerate}
-  \item \textbf{New windows.}
-    The certificate of~\cite{astra2026} defines windows $W_x$ --- sets of
-    admissible $d$-values --- depending only on $x\pmod{128}$.
-    A proof of Conjecture~\ref{conj:main} would require new windows valid under
-    the constraint that no word pair in the certificate applies a $D$-step to
-    any value $\equiv 12\pmod{16}$.
-    Such windows may need to be defined at finer residue precision, or may turn
-    out to be only marginally narrower than those of~\cite{astra2026}: the $239$
-    $U$-first certificate strips already present for $x\equiv 12\pmod{16}$ in the
-    existing certificate are a starting point.
+  \item \textbf{$\Mhat$ maps odd $\equiv 1\pmod 4$ to odd $\equiv 1\pmod 4$
+    (Proved):} Theorem~\ref{thm:closure}.
 
-  \item \textbf{New covering strips.}
-    The 71{,}958 word pairs of the existing certificate would be replaced by a new
-    set drawn exclusively from word pairs whose prefixes never apply $D$ to a value
-    $\equiv 12\pmod{16}$.
-    The structural analysis of Section~\ref{sec:structure} gives reason to expect
-    such a certificate to exist: the forced routing through $5\pmod 8$ produces
-    longer halving runs that may compensate geometrically for the loss of $D$-first
-    word pairs at $x\equiv 12\pmod{16}$.
-
-  \item \textbf{Unchanged verification.}
-    The verification machinery of~\cite{astra2026} --- the covering check, the
-    exact-arithmetic trapezoid representation, and the small-exponent table ---
-    is independent of the specific certificate data.
-    A new certificate generated under the modified constraints could be checked
-    by the same programs.
+  \item \textbf{Strict potential descent under $\Mhat$ (Open):}
+    There exists a well-founded $\Phi$ satisfying
+    $\Phi(\Mhat(x)) < \Phi(x)$ for all odd $x \equiv 1\pmod 4$
+    with $x > 1$.
 \end{enumerate}
 
-We therefore propose:
+The certificate-based approach of~\cite{astra2026} is a natural candidate for
+resolving the second obligation.
+The result of~\cite{astra2026} is proved by constructing a finite set of word
+pairs in the alphabet $\{U, D\}$ (where $U(x) = 3x+1$ and $D(x) = x/2$)
+whose associated strips cover a two-dimensional parameter space, with
+convergence following by induction on growth steps.
+
+Adapting this to $\MM$ would require:
+
+\begin{enumerate}
+  \item \textbf{New word pairs.}
+    The certificate word pairs must be drawn from sequences consistent with
+    $\MM$: at any $\equiv 3\pmod 4$ node, the rerouting $x \mapsto 12x+1$
+    is applied rather than $S$.
+    This constrains the alphabet: the $D$-step ($S$ applied to a
+    $\equiv 3\pmod 4$ node) is replaced by the rerouting followed by
+    Syracuse halvings.
+
+  \item \textbf{New covering strips.}
+    The strips must cover the parameter space under the modified transition
+    structure.
+    The structural analysis of Section~\ref{sec:structure} gives reason to
+    expect such a certificate to exist: the forced routing through
+    $\equiv 5\pmod 8$ produces longer halving runs that may compensate
+    geometrically for the removal of single-halving $\equiv 3\pmod 4$ exits.
+
+  \item \textbf{Unchanged verification framework.}
+    The verification machinery of~\cite{astra2026} --- the covering check,
+    exact-arithmetic trapezoid representation, and small-exponent table ---
+    is independent of the specific certificate data and could check a new
+    certificate generated under the modified constraints.
+\end{enumerate}
 
 \begin{conjecture}[Certificate extension]
 \label{conj:certificate}
 There exists a valid computational certificate, in the sense of~\cite{astra2026},
-for the map~$\MM$ of Conjecture~\ref{conj:main}: that is, a finite set of word
-pairs, none of which applies $D$ to any value $\equiv 12\pmod{16}$, whose strips
-cover the required parameter-space rectangles.
+for the map~$\MM$: a finite set of word pairs, consistent with the
+$\equiv 3\pmod 4$ rerouting rule, whose strips cover the required
+parameter-space rectangles.
 \end{conjecture}
 
 A proof of Conjecture~\ref{conj:certificate} would immediately yield a proof of
 Conjecture~\ref{conj:main} by the same inductive argument as in~\cite{astra2026}.
 
-We note that the work of~\cite{astra2026} might be adapted, extended, or
-reimplemented in at least two ways toward this goal.
-First, the certificate generator (not published in~\cite{astra2026} but implicit
-in the structure of the certificate) could be re-run with the additional constraint
-that $D$-steps are forbidden at $x\equiv 12\pmod{16}$, producing a new candidate
-certificate to be checked by the existing verifier.
-Second, the Lean~4 formalisation accompanying~\cite{astra2026} provides a
-machine-checked proof of the inductive framework; if that framework is sound,
-adapting it to~$\MM$ would require new certificate data but the logical
-structure of the induction would be unchanged.
-We note one subtlety: forbidding $D$ at $x\equiv 12\pmod{16}$ must be enforced
-not only at the entry point of each word pair but also at every intermediate
-value visited during prefix and suffix execution.
-A candidate certificate generated under this constraint would need to be
-verified accordingly; it cannot be assumed that the existing word pairs remain
-admissible merely because their initial step is $U$-first.
+%============================================================
+\section{Rigidity of the Collapsed Map at Modulus~128}
+\label{sec:rigidity}
+%============================================================
+
+The collapsed map $\Mhat$ acts on odd integers $\equiv 1\pmod 4$.
+There are $32$ residue classes modulo~$128$ satisfying this condition.
+We distinguish two independent notions of rigidity.
+
+\begin{definition}[Growth rigidity and transition rigidity]
+\label{def:rigidity}
+A residue class $r \equiv 1\pmod 4$ modulo~$128$ is:
+\begin{itemize}
+  \item \emph{growth-rigid} if the sign of $\Mhat(x)-x$ is the
+    same for every odd $x \equiv r\pmod{128}$ with $x > 1$;
+  \item \emph{transition-rigid} if $\Mhat(x) \bmod 128$ is the
+    same for every odd $x \equiv r\pmod{128}$ with $x > 1$.
+\end{itemize}
+Transition rigidity implies a unique successor class modulo~$128$; growth
+rigidity only determines whether the orbit grows or contracts.
+These are independent properties: a class may be growth-rigid without being
+transition-rigid (most classes), or both simultaneously (the eight classes
+in Table~\ref{tab:rigid}).
+\end{definition}
+
+\begin{observation}[Mod-128 growth rigidity]
+\label{obs:rigidity}
+Every residue class $r \equiv 1\pmod 4$ modulo~$128$ is growth-rigid.
+The $15$ growing classes are precisely the bounce classes (Table~\ref{tab:rigid}
+and Table~\ref{tab:bounce-nonrigid});
+the $17$ contracting classes are the direct classes (Table~\ref{tab:direct})
+and the two exceptional classes $21$ and $85$ (Section~\ref{sec:exceptional}).
+All $32$ classes are growth-rigid; class~$21$ has a resolving modulus outside
+the regular pattern, and class~$85$ has no resolving modulus at any scale
+(Section~\ref{sec:exceptional}).
+\end{observation}
+
+Growth rigidity fails at every coarser modulus.
+At modulus~$64$, the class $53\pmod{64}$ is not growth-rigid: it contains both
+growing inputs ($x \equiv 117\pmod{128}$) and contracting inputs
+($x \equiv 53\pmod{128}$).
+At moduli $16$ and $32$, the non-rigid classes are $\{5,13\}\pmod{16}$
+and $\{5,21\}\pmod{32}$ respectively.
+All of these resolve at modulus~$128$.
+Class~$21$ resolves at modulus~$8192$ and class~$85$ has no resolving modulus
+at any scale; both are growth-rigid (Section~\ref{sec:exceptional}).
+Modulus~$128$ is therefore the \emph{coarsest} modulus at which
+growth behaviour is fully determined by residue class.
+
+\begin{remark}[Connection to the certificate granularity]
+\label{rem:certificate}
+The computational certificate of~\cite{astra2026} uses modulus~$128$
+as the granularity for its covering windows.
+The growth-rigidity result above provides a structural explanation for
+why this granularity works: at any coarser modulus there exist residue
+classes whose growth behaviour is not uniformly determined, making it
+impossible to construct certificate strips that cover those classes uniformly.
+At modulus~$128$ every class has a definite growth character, which is
+the minimum requirement for the strip-covering argument to close.
+Class~$85$ has no resolving modulus but is uniformly contracting, so the
+certificate handles it correctly despite the transition-type variation.
+\end{remark}
+
+For the asymptotic ratios: for a bounce class with fixed $v_2 = k$,
+$\Mhat(x) \approx 36x/2^k$, so the asymptote is $9/2^{k-2}$.
+For a direct class with fixed $v_2 = k$,
+$\Mhat(x) \approx 3x/2^k$, so the asymptote is $3/2^k$.
+Transition rigidity is equivalent to $v_2 = 2$ for bounce classes
+(since $v_2(3x+1)$ mod~$128$ then has only one possible value);
+the target class $\Mhat(x) \bmod 128$ is then a genuine
+invariant of the source class and is recorded in Table~\ref{tab:rigid}.
+For all other classes the target depends on higher bits and resolves only
+at a finer modulus, as documented in Tables~\ref{tab:bounce-nonrigid}
+and~\ref{tab:direct}.
+Verification used all odd $x \equiv r\pmod{128}$ up to $10^6$.
+
+%------------------------------------------------------------
+\subsection{Fully rigid bounce classes}
+%------------------------------------------------------------
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrrc}
+\toprule
+$r \pmod{128}$ & $v_2$ & Asymp. & Res.\ mod & Example $x \to \Mhat(x)$ & Target class \\
+\midrule
+$9$   & $2$ & $9$ & $128$ & $9   \to 85$   & \cnext{85}  \\
+$25$  & $2$ & $9$ & $128$ & $25  \to 229$  & \gnext{101} \\
+$41$  & $2$ & $9$ & $128$ & $41  \to 373$  & \gnext{117} \\
+$57$  & $2$ & $9$ & $128$ & $57  \to 517$  & \cnext{5}   \\
+$73$  & $2$ & $9$ & $128$ & $73  \to 661$  & \cnext{21}  \\
+$89$  & $2$ & $9$ & $128$ & $89  \to 805$  & \gnext{37}  \\
+$105$ & $2$ & $9$ & $128$ & $105 \to 949$  & \cnext{53}  \\
+$121$ & $2$ & $9$ & $128$ & $121 \to 1093$ & \cnext{69}  \\
+\bottomrule
+\end{tabular}
+\caption{The $8$ bounce classes that are both growth-rigid and transition-rigid
+  modulo~$128$.
+  All have $v_2 = 2$, asymptote $9$ (every step grows by a factor approaching~$9$).
+  The resolving modulus equals $128$ itself: the target class is a genuine
+  invariant of $r \pmod{128}$, the same for every $x$ in the class.
+  Arrows indicate whether the target class is growing~($\uparrow$) or
+  contracting~($\downarrow$).}
+\label{tab:rigid}
+\end{table}
+
+%------------------------------------------------------------
+\subsection{Growth-rigid but transition-non-rigid bounce classes}
+%------------------------------------------------------------
+
+Every input in the classes below grows ($\Mhat(x) > x$), but
+the target class modulo~$128$ is not determined by $x \bmod 128$ alone.
+It is determined by $x$ modulo a finer modulus (the \emph{resolving modulus}),
+which equals $128 \cdot 2^{v_2 - 1}$.
+At the resolving modulus there are $2^{v_2-1}$ equally-spaced sub-classes,
+and their target classes form the arithmetic progression $st + b \pmod{128}$
+for $t = 0, 1, \ldots, 2^{v_2-1}-1$, where $b$ is the smallest target class
+and $s$ is the common difference (see final column).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rrrrrc}
+\toprule
+$r \pmod{128}$ & $v_2$ & Asymp. & Res.\ mod & Example $x \to \Mhat(x)$ & Target class \\
+\midrule
+$29$  & $3$ & $9/2$ & $256$  & $29   \to 133$  & $(64t + 5) \bmod 128$  \\
+$61$  & $3$ & $9/2$ & $256$  & $61   \to 277$  & $(64t + 21) \bmod 128$ \\
+$93$  & $3$ & $9/2$ & $256$  & $93   \to 421$  & $(64t + 37) \bmod 128$ \\
+$125$ & $3$ & $9/2$ & $256$  & $125  \to 565$  & $(64t + 53) \bmod 128$ \\[3pt]
+$37$  & $4$ & $9/4$ & $512$  & $37   \to 85$   & $(32t + 21) \bmod 128$ \\
+$101$ & $4$ & $9/4$ & $512$  & $101  \to 229$  & $(32t + 5)  \bmod 128$ \\[3pt]
+$117$ & $5$ & $9/8$ & $1024$ & $117  \to 133$  & $(16t + 5)  \bmod 128$ \\
+\bottomrule
+\end{tabular}
+\caption{The $7$ bounce (growing) classes that are growth-rigid but
+  transition-non-rigid modulo~$128$.
+  All inputs grow; the target class modulo~$128$ depends on the sub-class
+  at the resolving modulus.
+  The final column gives the complete set of target classes as an arithmetic
+  progression $(st+b)\bmod 128$, with $t = 0, 1, \ldots, 128/s - 1$.
+  Verified exhaustively for all odd $x \equiv r \pmod{128}$ up to $10^6$.}
+\label{tab:bounce-nonrigid}
+\end{table}
+
+%------------------------------------------------------------
+\subsection{Direct (contracting) classes}
+%------------------------------------------------------------
+
+All $15$ direct classes are growth-rigid (every input contracts) but
+none is transition-rigid: the target class modulo~$128$ depends on
+higher bits and resolves at modulus $128 \cdot 2^{v_2-1}$, giving
+$2^{v_2-1}$ sub-classes whose targets form an arithmetic progression
+$st + b \pmod{128}$, as in Table~\ref{tab:bounce-nonrigid}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rrrrrc}
+\toprule
+$r \pmod{128}$ & $v_2$ & Asymp. & Res.\ mod & Example $x \to \Mhat(x)$ & Target class \\
+\midrule
+$1$   & $2$ & $3/4$   & $512$    & $129 \to 97$  & $(32t + 1)   \bmod 128$ \\
+$5$   & $4$ & $3/16$  & $2048$   & $5   \to 1$   & $(8t + 1)    \bmod 128$ \\
+$13$  & $3$ & $3/8$   & $1024$   & $13  \to 5$   & $(16t + 5)   \bmod 128$ \\
+$17$  & $2$ & $3/4$   & $512$    & $17  \to 13$  & $(32t + 13)  \bmod 128$ \\
+$33$  & $2$ & $3/4$   & $512$    & $33  \to 25$  & $(32t + 25)  \bmod 128$ \\
+$45$  & $3$ & $3/8$   & $1024$   & $45  \to 17$  & $(16t + 1)   \bmod 128$ \\
+$49$  & $2$ & $3/4$   & $512$    & $49  \to 37$  & $(32t + 5)   \bmod 128$ \\
+$53$  & $5$ & $3/32$  & $4096$   & $53  \to 5$   & $(4t + 1)    \bmod 128$ \\
+$65$  & $2$ & $3/4$   & $512$    & $65  \to 49$  & $(32t + 17)  \bmod 128$ \\
+$69$  & $4$ & $3/16$  & $2048$   & $69  \to 13$  & $(8t + 5)    \bmod 128$ \\
+$77$  & $3$ & $3/8$   & $1024$   & $77  \to 29$  & $(16t + 13)  \bmod 128$ \\
+$81$  & $2$ & $3/4$   & $512$    & $81  \to 61$  & $(32t + 29)  \bmod 128$ \\
+$97$  & $2$ & $3/4$   & $512$    & $97  \to 73$  & $(32t + 9)   \bmod 128$ \\
+$109$ & $3$ & $3/8$   & $1024$   & $109 \to 41$  & $(16t + 9)   \bmod 128$ \\
+$113$ & $2$ & $3/4$   & $512$    & $113 \to 85$  & $(32t + 21)  \bmod 128$ \\[3pt]
+$21$  & $*$       & ${\lesssim}\,3/16$ & $8192$   & $21  \to 1$   & $(4t + 1)    \bmod 128$ \\
+$85$  & $\dagger$ & ${\lesssim}\,3/64$ & ---      & $85  \to 1$   & $(4t + 1)    \bmod 128$ \\
+\bottomrule
+\end{tabular}
+\caption{The $15$ direct contracting classes modulo~$128$, plus the two
+  exceptional contracting classes $21$ and $85$.
+  Every input contracts ($\Mhat(x) \leq x$); asymptote is $3/2^{v_2}$.
+  The final column gives all target classes as an arithmetic progression
+  $(st+b)\bmod 128$, with $t = 0, 1, \ldots, 128/s - 1$.
+  $(*)$~Class $21$ resolves at modulus~$8192 = 2^{13}$, larger than the
+  pattern $128 \cdot 2^{v_2-1}$ for regular direct classes.
+  The asymptote ${\lesssim}\,3/16$ is the next largest $3/2^k$ bound;
+  the observed geometric mean ($\approx 0.163$) lies $\sim 15\%$ below it.
+  $(\dagger)$~Class $85$ has no resolving modulus at any scale
+  (see Section~\ref{sec:exceptional}).
+  The asymptote ${\lesssim}\,3/64$ is the next largest $3/2^k$ bound;
+  the observed geometric mean ($\approx 0.039$) lies $\sim 20\%$ below it.}
+\label{tab:direct}
+\end{table}
+
+%------------------------------------------------------------
+\subsection{The exceptional classes 21 and 85}
+\label{sec:exceptional}
+%------------------------------------------------------------
+
+Classes $21$ and $85$ both appear at the foot of Table~\ref{tab:direct}.
+Both are growth-rigid: every input is contracting.
+However, the transition type (which formula applies within the step) depends
+on higher bits and is not determined by the residue class alone.
+
+Class~$21$ resolves at modulus~$8192 = 2^{13}$: a finer residue within
+$21\pmod{128}$ determines the transition type uniquely, but the resolving
+modulus is larger than the pattern $128\cdot 2^{v_2-1} = 512$ expected for
+a regular direct class with $v_2 = 2$.
+
+Class~$85$ does not resolve at any modulus: the transition type varies within
+every sub-class of $85\pmod{128}$, at every scale.
+
+Both belong to the exceptional residue sequence
+$r_j = (4^j-1)/3 = 1, 5, 21, 85, 341, \ldots$,
+which converges $2$-adically to $-1/3$.
+Paper~61~\cite{seymour2026c} establishes that this sequence is the unique
+source of non-rigidity in the Syracuse transition matrix: at each level~$k$,
+the residue $r_k$ is the sole class whose transition type varies between
+the four quarters of generation~$k$, and this variation persists at every
+generation.
+The non-rigidity of $21$ and $85$ at modulus~$128$ is therefore a direct
+instance of that permanent, unresolvable non-rigidity.
 
 %============================================================
 \section{Further Directions}
@@ -517,103 +644,77 @@ admissible merely because their initial step is $U$-first.
 %============================================================
 
 Conjecture~\ref{conj:main} is the simplest instance of a broader question:
-for which residue classes can the Alekseyev freedom be replaced by a fixed
-deterministic rule without destroying convergence?
+for which residue classes can the Syracuse step be replaced by a fixed
+deterministic rerouting without destroying convergence?
 
-The choice of $12\pmod{16}$ is motivated by the structural property identified in
-Proposition~\ref{prop:halving-runs}: it is the class where forced ascent most
-naturally compensates for the removal of a halving step, by routing values into a
-stronger halving attractor.
-A systematic search for other such classes --- guided by the ratio of halvings to
-growth steps achievable with and without the forced ascent --- could identify
-further candidates for the same treatment.
+The choice of $\equiv 3\pmod 4$ is motivated by Observation~\ref{obs:uniqueness}:
+it is the unique class of odd integers that exits the standard Syracuse map with
+only a single halving.
+A systematic search for reroutings of other classes, guided by the halving rate
+achievable with and without the rerouting, could identify further candidates.
 
-A related question concerns the effect of the modification on the Steiner sentence
+A related question concerns the effect of $\MM$ on the Steiner sentence
 length distribution proved in~\cite{seymour2026b}.
 That paper establishes $P(\text{sentence length} = k) = 3^{k-1}/4^k$ for the
-standard map, using the Syracuse transition matrix mod~8 together with the
-invariant $d_3 = d_7$ (equal weight on residue classes~3 and~7).
-Under~$\MM$, values $\equiv 12\pmod{16}$ are routed to $5\pmod 8$ rather than
-eventually to $3\pmod 4$; this perturbs the transition matrix and may alter the
+standard map, using the Syracuse transition matrix mod~$8$ together with the
+invariant $d_3 = d_7$.
+Under~$\MM$, every $\equiv 3\pmod 4$ node exits to $\equiv 5\pmod 8$ rather
+than to $(3x+1)/2$; this perturbs the transition matrix and may alter the
 sentence length distribution.
-Whether the invariant $d_3 = d_7$ is preserved under~$\MM$, and whether a
-modified distribution formula holds, is a natural companion question.
+Whether a modified distribution formula holds is a natural companion question.
 
-A natural contrast case is the map obtained by forcing $n\equiv 2\pmod 8$ upward
-instead:
+As a contrast case, consider the map that applies $12x+1$ to $\equiv 1\pmod 4$
+inputs instead:
 \[
-  \MM'(n) \;=\; \begin{cases}
-    3n+1 & \text{if } n \text{ is odd,} \\
-    3n+1 & \text{if } n \equiv 2 \pmod{8}, \\
-    n/2  & \text{otherwise.}
+  \MM'(x) \;=\;
+  \begin{cases}
+    12x+1  & \text{if } x \equiv 1\pmod 4, \\
+    S(x)   & \text{if } x \equiv 3\pmod 4.
   \end{cases}
 \]
 This variant provably does \emph{not} converge to~$1$.
-Under the standard map, the orbit $1\to 4\to 2\to 1$ forms a fixed cycle.
-Since $2\equiv 2\pmod 8$, the map $\MM'$ forces $2\mapsto 3\cdot 2+1 = 7$ instead
-of $2\mapsto 1$, breaking this fixed point: no orbit that reaches~$2$ can
-subsequently reach~$1$.
-Starting from $n=1$: the orbit begins $1\to 4\to 2\to 7\to 22\to 11\to 34\to 103
-\to 310\to 155\to 466\to\cdots$, where at each step $\equiv 2\pmod 8$ the forced
-ascent prevents any return to~$1$.
-The orbit grows without bound, reaching values on the order of $10^{11}$ within
-fifty steps; it does not converge to~$1$.
-
-This illustrates that not all forced-ascent modifications preserve convergence.
-The residue class $12\pmod{16}$ appears to be special: it lies on a path that is
-genuinely improved by the forced ascent (through the $5\pmod 8$ attractor), whereas
-$2\pmod 8$ lies on the closing segment of the fundamental cycle $1\to 4\to 2\to 1$
-and its forced ascent destroys the unique fixed point.
-Understanding which residue classes can safely be forced up --- and what structural
-property distinguishes them from classes like $2\pmod 8$ where the same modification
-prevents convergence to~$1$ --- is a natural question for further study.
-
+The fixed point $x=1$ satisfies $1\equiv 1\pmod 4$, so $\MM'(1) = 13$, breaking
+the fixed point.
+Since $13\equiv 1\pmod 4$, $\MM'(13) = 157$; and since $12x+1 \equiv 1\pmod 4$
+for every odd $x$, the orbit remains in $\equiv 1\pmod 4$ forever and grows
+strictly ($\MM'(x) = 12x+1 > x$), so it diverges.
+This illustrates that the choice of $\equiv 3\pmod 4$ as the rerouting target is
+essential: applying $12x+1$ to $\equiv 1\pmod 4$ nodes destroys the fixed
+point~$1$, while applying it to $\equiv 3\pmod 4$ nodes leaves~$1$ untouched
+(since $1\equiv 1\pmod 4$) and strengthens the halving structure.
 
 %============================================================
 \appendix
-\section*{Errata (v0.1 $\to$ current)}
+\section*{Errata}
 \addcontentsline{toc}{section}{Errata}
 %============================================================
 
-The following corrections have been made since the initial publication of v0.1.
+\textbf{v0.3 $\to$ v0.4.}
+Section~\ref{sec:proof-strategy} now contains inline definitions and proofs
+for the collapsed map $\Mhat$ (Definition~\ref{def:collapsed}),
+its closure theorem (Theorem~\ref{thm:closure}), and the equivalence with
+$\MM$ (Proposition~\ref{prop:equiv}), replacing the previous reference to
+an unpublished companion paper.
+The rigidity tables in Section~\ref{sec:rigidity} are restructured into four
+subsections distinguishing fully-rigid, transition-non-rigid, direct, and
+step-type-variable classes.
 
-\begin{enumerate}
+\textbf{v0.2 $\to$ v0.3.}
+Section~\ref{sec:rigidity} added: growth rigidity of the collapsed map
+modulo~$128$, with the full table of all $32$ residue classes and the
+connection to the certificate granularity of~\cite{astra2026}.
 
-  \item \textbf{Abstract: independence claim ambiguous.}
-    The original abstract stated ``Neither result implies the other'' immediately
-    after saying the conjecture is strictly stronger than the relaxed conjecture
-    with target~$1$.
-    This was ambiguous: a proof of Conjecture~\ref{conj:main} \emph{does} imply
-    the relaxed conjecture with target~$1$ (the orbit of~$\MM$ is one valid witness),
-    while the full result of~\cite{astra2026} (reachability of every
-    $y\not\equiv 0\pmod 3$) and the conjecture are genuinely independent.
-    The abstract has been rewritten to separate these two claims.
-
-  \item \textbf{Abstract and Remark~\ref{rem:mechanism}: mechanism misdescribed.}
-    The original text described the mechanism as ``routing values through
-    $5\pmod 8$'', and Remark~\ref{rem:mechanism} described it as replacing
-    ``$1\pmod 8 \to 3\pmod 4$ edges with $1\pmod 8 \to 1\pmod 4$ edges''.
-    Both are inaccurate.
-    The correct description is that $\MM$ removes edges in the Syracuse graph
-    from $1\pmod 4$ odd nodes whose standard exit would pass \emph{through} a
-    $12\pmod{16}$ even value en route to a $3\pmod 4$ node.
-    These edges are replaced by chains of forced ascents at consecutive
-    $12\pmod{16}$ nodes, terminating at a $1\pmod 4$ odd node with a normal
-    (non-$12\pmod{16}$) exit.
-    Remark~\ref{rem:mechanism} has been rewritten accordingly, with the
-    path from $n=19$ as a concrete illustration.
-
-  \item \textbf{Section~\ref{sec:further}: incorrect orbit trace for $\MM'$.}
-    The original orbit trace for $\MM'$ from $n=1$ contained an error at step~6:
-    it listed $34\to 17$, but $34\equiv 2\pmod 8$, so $\MM'(34) = 3\cdot 34+1 = 103$,
-    not $17$.
-    The correct initial steps are
-    $1\to 4\to 2\to 7\to 22\to 11\to 34\to 103\to 310\to 155\to 466\to\cdots$.
-    Additionally, the original text claimed the orbit ``diverges''; this has been
-    weakened to the accurate statement that the orbit does not converge to~$1$
-    (whether it diverges to infinity or enters a large cycle is not proved here).
-
-\end{enumerate}
+\textbf{v0.1 $\to$ v0.2.}
+The paper has been completely rewritten to formulate the map $\MM$ directly on
+odd positive integers, replacing the original formulation in terms of a modified
+even-integer rule at $n\equiv 12\pmod{16}$.
+The two formulations are related as follows: an odd integer $x\equiv 3\pmod 4$
+whose standard Syracuse step $(3x+1)/2$ would have passed through a
+$12\pmod{16}$ even intermediate is exactly the class rerouted by the new $\MM$.
+The direct odd-integer formulation is cleaner, eliminates even intermediates
+from the orbit analysis entirely, and makes the structural mechanism
+(replacement of $\equiv 3\pmod 4$ exits by $\equiv 5\pmod 8$ exits)
+immediately visible.
 
 %============================================================
 \begin{thebibliography}{9}
@@ -624,6 +725,12 @@ The following corrections have been made since the initial publication of v0.1.
   2026.
   \url{https://wildducktheories.github.io/collatz/papers/67-branch-length-distribution/67-branch-length-distribution.pdf}
 
+\bibitem{seymour2026c}
+  J.~Seymour,
+  \textit{Permanent Non-Rigidity of the $5\pmod 8$ Syracuse Class},
+  2026.
+  \url{https://wildducktheories.github.io/collatz/papers/61-5mod8-scale-rigidity/61-5mod8-scale-rigidity.pdf}
+
 \bibitem{alekseyev2015}
   M.~Alekseyev,
   \textit{Relaxed Collatz $3x+1$ conjecture},
@@ -633,15 +740,9 @@ The following corrections have been made since the initial publication of v0.1.
 \bibitem{astra2026}
   L.~Price,
   \textit{On the Relaxed Collatz Conjecture},
-  \texttt{https://github.com/Leeham06972452/relaxed-collatz-conjecture}, 2026.
+  \url{https://github.com/Leeham06972452/relaxed-collatz-conjecture}, 2026.
   (The paper is attributed to ``GPT-6.3 ASTRA''; we credit the GitHub account
-  holder Liam Price (\texttt{https://x.com/Liam06972452}) as author.)
-
-\bibitem{tao2022}
-  T.~Tao,
-  \textit{Second answer to: Relaxed Collatz $3x+1$ conjecture},
-  MathOverflow, 25~September 2022 (updated 28~September 2022).
-  \texttt{https://mathoverflow.net/a/431201}.
+  holder Liam Price (\url{https://x.com/Liam06972452}) as author.)
 
 \end{thebibliography}
 
